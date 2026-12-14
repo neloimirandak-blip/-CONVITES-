@@ -37,6 +37,13 @@ export function getDb(): Database.Database {
   const migrationPath = path.resolve(process.cwd(), 'database', 'migrations', '0001_initial.sql');
   const migrationSql = fs.readFileSync(migrationPath, 'utf-8');
   db.exec(migrationSql);
+
+  // Ensure newer columns exist on pre-existing local SQLite databases
+  const guestCols = db.prepare(`PRAGMA table_info(guests)`).all() as Array<{ name: string }>;
+  if (!guestCols.some((c) => c.name === 'checked_in_at')) {
+    db.exec(`ALTER TABLE guests ADD COLUMN checked_in_at TEXT;`);
+  }
+
   seedDatabase(db);
 
   dbInstance = db;

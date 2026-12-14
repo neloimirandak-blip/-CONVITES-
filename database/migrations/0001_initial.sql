@@ -1,7 +1,6 @@
--- INVITTA STUDIO — Cloudflare D1 (SQLite) Initial Migration
--- All 26 relational tables with primary keys, foreign keys, indexes, constraints & timestamps
-
-PRAGMA foreign_keys = ON;
+-- INVITTA STUDIO — Cloudflare D1 (SQLite) Complete Schema Migration
+-- 28 relational tables with primary keys, foreign keys, indexes, constraints & timestamps
+-- Compatible with both Cloudflare D1 (remote/local) and Node better-sqlite3
 
 CREATE TABLE IF NOT EXISTS roles (
   id TEXT PRIMARY KEY,
@@ -81,6 +80,7 @@ CREATE TABLE IF NOT EXISTS subscriptions (
   updated_at TEXT NOT NULL DEFAULT (datetime('now'))
 );
 CREATE INDEX IF NOT EXISTS idx_subscriptions_user ON subscriptions(user_id);
+CREATE INDEX IF NOT EXISTS idx_subscriptions_payment ON subscriptions(payment_id);
 
 CREATE TABLE IF NOT EXISTS payments (
   id TEXT PRIMARY KEY,
@@ -110,6 +110,7 @@ CREATE TABLE IF NOT EXISTS payment_proofs (
   file_size INTEGER NOT NULL,
   uploaded_at TEXT NOT NULL DEFAULT (datetime('now'))
 );
+CREATE INDEX IF NOT EXISTS idx_payment_proofs_payment ON payment_proofs(payment_id);
 
 CREATE TABLE IF NOT EXISTS template_categories (
   id TEXT PRIMARY KEY,
@@ -194,6 +195,7 @@ CREATE TABLE IF NOT EXISTS invitations (
   updated_at TEXT NOT NULL DEFAULT (datetime('now'))
 );
 CREATE INDEX IF NOT EXISTS idx_invitations_slug ON invitations(slug);
+CREATE INDEX IF NOT EXISTS idx_invitations_user ON invitations(user_id);
 
 CREATE TABLE IF NOT EXISTS invitation_sections (
   id TEXT PRIMARY KEY,
@@ -217,6 +219,7 @@ CREATE TABLE IF NOT EXISTS invitation_elements (
   sort_order INTEGER NOT NULL DEFAULT 0,
   created_at TEXT NOT NULL DEFAULT (datetime('now'))
 );
+CREATE INDEX IF NOT EXISTS idx_elements_section ON invitation_elements(section_id);
 
 CREATE TABLE IF NOT EXISTS invitation_media (
   id TEXT PRIMARY KEY,
@@ -232,6 +235,7 @@ CREATE TABLE IF NOT EXISTS invitation_media (
   created_at TEXT NOT NULL DEFAULT (datetime('now'))
 );
 CREATE INDEX IF NOT EXISTS idx_media_user ON invitation_media(user_id);
+CREATE INDEX IF NOT EXISTS idx_media_r2_key ON invitation_media(r2_key);
 
 CREATE TABLE IF NOT EXISTS guests (
   id TEXT PRIMARY KEY,
@@ -244,11 +248,26 @@ CREATE TABLE IF NOT EXISTS guests (
   max_companions INTEGER NOT NULL DEFAULT 1,
   invite_code TEXT NOT NULL,
   status TEXT NOT NULL DEFAULT 'Convidado' CHECK (status IN ('Convidado', 'Confirmado', 'Recusado', 'Pendente')),
+  checked_in_at TEXT,
   notes TEXT,
   created_at TEXT NOT NULL DEFAULT (datetime('now')),
   updated_at TEXT NOT NULL DEFAULT (datetime('now'))
 );
 CREATE INDEX IF NOT EXISTS idx_guests_project ON guests(project_id);
+CREATE INDEX IF NOT EXISTS idx_guests_user ON guests(user_id);
+CREATE INDEX IF NOT EXISTS idx_guests_invite_code ON guests(invite_code);
+
+CREATE TABLE IF NOT EXISTS guest_qr_scans (
+  id TEXT PRIMARY KEY,
+  guest_id TEXT NOT NULL REFERENCES guests(id) ON DELETE CASCADE,
+  project_id TEXT NOT NULL REFERENCES invitation_projects(id) ON DELETE CASCADE,
+  operator_user_id TEXT REFERENCES users(id) ON DELETE SET NULL,
+  scanned_payload TEXT NOT NULL,
+  result TEXT NOT NULL CHECK (result IN ('accepted', 'already_checked_in', 'invalid')),
+  scanned_at TEXT NOT NULL DEFAULT (datetime('now'))
+);
+CREATE INDEX IF NOT EXISTS idx_guest_qr_scans_guest ON guest_qr_scans(guest_id);
+CREATE INDEX IF NOT EXISTS idx_guest_qr_scans_project ON guest_qr_scans(project_id);
 
 CREATE TABLE IF NOT EXISTS rsvp_responses (
   id TEXT PRIMARY KEY,
@@ -265,6 +284,7 @@ CREATE TABLE IF NOT EXISTS rsvp_responses (
   created_at TEXT NOT NULL DEFAULT (datetime('now'))
 );
 CREATE INDEX IF NOT EXISTS idx_rsvp_invitation ON rsvp_responses(invitation_id);
+CREATE INDEX IF NOT EXISTS idx_rsvp_project ON rsvp_responses(project_id);
 
 CREATE TABLE IF NOT EXISTS events (
   id TEXT PRIMARY KEY,
@@ -295,6 +315,7 @@ CREATE TABLE IF NOT EXISTS ticket_categories (
   perks TEXT,
   created_at TEXT NOT NULL DEFAULT (datetime('now'))
 );
+CREATE INDEX IF NOT EXISTS idx_ticket_categories_event ON ticket_categories(event_id);
 
 CREATE TABLE IF NOT EXISTS tickets (
   id TEXT PRIMARY KEY,
@@ -311,6 +332,7 @@ CREATE TABLE IF NOT EXISTS tickets (
   created_at TEXT NOT NULL DEFAULT (datetime('now'))
 );
 CREATE INDEX IF NOT EXISTS idx_tickets_event ON tickets(event_id);
+CREATE INDEX IF NOT EXISTS idx_tickets_user ON tickets(user_id);
 CREATE INDEX IF NOT EXISTS idx_tickets_number ON tickets(ticket_number);
 
 CREATE TABLE IF NOT EXISTS qr_tokens (
@@ -321,6 +343,7 @@ CREATE TABLE IF NOT EXISTS qr_tokens (
   is_active INTEGER NOT NULL DEFAULT 1,
   created_at TEXT NOT NULL DEFAULT (datetime('now'))
 );
+CREATE INDEX IF NOT EXISTS idx_qr_tokens_raw ON qr_tokens(raw_code);
 
 CREATE TABLE IF NOT EXISTS ticket_scans (
   id TEXT PRIMARY KEY,
@@ -371,3 +394,10 @@ CREATE TABLE IF NOT EXISTS custom_domains (
   cname_target TEXT NOT NULL DEFAULT 'cname.invittastudio.com',
   created_at TEXT NOT NULL DEFAULT (datetime('now'))
 );
+
+CREATE TABLE IF NOT EXISTS rate_limits (
+  bucket_key TEXT PRIMARY KEY,
+  count INTEGER NOT NULL DEFAULT 1,
+  reset_at INTEGER NOT NULL
+);
+CREATE INDEX IF NOT EXISTS idx_rate_limits_reset ON rate_limits(reset_at);

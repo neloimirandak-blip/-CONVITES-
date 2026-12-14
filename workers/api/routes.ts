@@ -1483,9 +1483,17 @@ export function createApiRouter(): express.Router {
 
     const guest = matches[0];
     let finalStatus = guest.status;
-    if (parsed.data.markCheckedIn && (guest.status === 'Convidado' || guest.status === 'Pendente')) {
-      db.prepare(`UPDATE guests SET status = 'Confirmado', updated_at = datetime('now') WHERE id = ?`).run(guest.id);
-      finalStatus = 'Confirmado';
+    if (parsed.data.markCheckedIn) {
+      if (guest.status === 'Convidado' || guest.status === 'Pendente') {
+        db.prepare(`UPDATE guests SET status = 'Confirmado', checked_in_at = COALESCE(checked_in_at, datetime('now')), updated_at = datetime('now') WHERE id = ?`).run(guest.id);
+        finalStatus = 'Confirmado';
+      } else {
+        db.prepare(`UPDATE guests SET checked_in_at = COALESCE(checked_in_at, datetime('now')), updated_at = datetime('now') WHERE id = ?`).run(guest.id);
+      }
+      db.prepare(
+        `INSERT INTO guest_qr_scans (id, guest_id, project_id, operator_user_id, scanned_payload, result)
+         VALUES (?, ?, ?, ?, ?, 'accepted')`
+      ).run(crypto.randomUUID(), guest.id, guest.project_id, req.authUser!.id, raw.slice(0, 400));
     }
 
     res.json({
