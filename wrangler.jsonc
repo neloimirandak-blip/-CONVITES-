@@ -1,0 +1,35 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "invitta-studio",
+  "main": "workers/index.ts",
+  "compatibility_date": "2025-12-01",
+  "compatibility_flags": ["nodejs_compat"],
+  "assets": {
+    "directory": "./dist",
+    "binding": "ASSETS"
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "invitta-studio-db",
+      "database_id": "<REPLACE_WITH_CLOUDFLARE_D1_DATABASE_ID>",
+      "migrations_dir": "database/migrations"
+    }
+  ],
+  "r2_buckets": [
+    {
+      "binding": "MEDIA_BUCKET",
+      "bucket_name": "invitta-studio-media"
+    }
+  ],
+  "kv_namespaces": [
+    {
+      "binding": "CACHE_KV",
+      "id": "<REPLACE_WITH_CLOUDFLARE_KV_NAMESPACE_ID>"
+    }
+  ],
+  "vars": {
+    "APP_NAME": "INVITTA STUDIO",
+    "PRIMARY_DOMAIN": "invittastudio.com"
+  }
+}

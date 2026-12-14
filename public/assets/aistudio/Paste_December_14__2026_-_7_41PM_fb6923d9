@@ -1,0 +1,1156 @@
+# **PROMPT MASTER — INVITTA STUDIO**
+
+**Plataforma SaaS profissional de criação de convites digitais cinematográficos**
+
+O objectivo é desenvolver uma aplicação completa, funcional e comercial, chamada **INVITTA STUDIO**, especializada na criação de convites digitais interactivos, elegantes, românticos e cinematográficos.
+
+A aplicação deverá ser desenvolvida com a abordagem de uma equipa sénior multidisciplinar, composta por arquitectos de software, engenheiros Full Stack, especialistas em Cloudflare, designers UX/UI, especialistas em animações, segurança, bases de dados e engenharia de produto SaaS.
+
+Não desenvolver apenas uma demonstração visual. Construir um produto real, com funcionalidades integradas, persistência de dados, autenticação, editor visual, publicação de convites, links públicos e painel administrativo.
+
+A arquitectura deverá utilizar a infraestrutura Cloudflare como base principal de dados, armazenamento, alojamento e execução.
+
+# **1. VISÃO E IDENTIDADE DO PRODUTO**
+
+**Nome:** INVITTA STUDIO
+
+**Posicionamento:** A plataforma de criação de convites digitais cinematográficos.
+
+**Slogan:** Transforma momentos especiais em experiências inesquecíveis.
+
+A plataforma deve permitir que qualquer pessoa, mesmo sem conhecimentos de design ou programação, consiga criar convites digitais que impressionam os convidados.
+
+O grande diferencial será a experiência de abertura e navegação.
+
+Cada convite será uma página web independente, com endereço exclusivo, abertura animada e várias secções navegáveis verticalmente.
+
+O convidado deverá poder:
+
+- Receber o convite através do WhatsApp.
+- Abrir o link no telemóvel ou computador.
+- Encontrar uma apresentação visual surpreendente.
+- Tocar para abrir portas, envelopes, cortinas ou outros elementos.
+- Descobrir o conteúdo através de uma experiência cinematográfica.
+- Deslizar de baixo para cima e de cima para baixo.
+- Consultar todas as informações.
+- Confirmar presença.
+- Consultar a localização.
+- Partilhar o convite.
+
+**Não transformar os convites em simples imagens, PDFs ou cartões estáticos. Cada convite deverá ser uma experiência digital completa.**
+
+# **2. CATEGORIAS DE CONVITES**
+
+O sistema deverá disponibilizar categorias independentes, cada uma com modelos, campos e estruturas adaptadas.
+
+- Casamentos e noivados.
+- Aniversários infantis e adultos.
+- Festas privadas e celebrações.
+- Eventos empresariais e corporativos.
+- Congressos, conferências e seminários.
+- Ingressos para espectáculos e festivais.
+- Pedidos de namoro e pedidos de casamento.
+- Formaturas e cerimónias académicas.
+- Apresentações de projectos.
+- Defesas de monografias, dissertações e teses.
+- Baptizados e outras celebrações familiares.
+- Inaugurações e lançamentos.
+- Convites personalizados.
+
+Cada categoria deverá ter modelos específicos e formulários inteligentes. Por exemplo, um casamento terá informações sobre os noivos, cerimónia e recepção; uma defesa académica terá nome do estudante, título do trabalho, instituição, curso, orientador, júri, data, hora e sala.
+
+# **3. EXPERIÊNCIA VISUAL E DESIGN SYSTEM**
+
+Criar uma interface de padrão premium, com aparência de um produto SaaS internacional.
+
+**Identidade visual:**
+
+- Fundo principal branco e cinza muito suave.
+- Preto elegante para áreas de destaque.
+- Dourado champagne para elementos premium.
+- Bege, marfim e tons pastel para modelos românticos.
+- Tipografia sofisticada para títulos.
+- Tipografia moderna e legível para conteúdos.
+- Ícones minimalistas.
+- Cartões com cantos arredondados.
+- Sombras subtis.
+- Microinteracções em todos os elementos relevantes.
+
+A aplicação deverá ter duas experiências visuais distintas:
+
+**A. Área de criação:** interface moderna, limpa, organizada e funcional, com ferramentas de edição, galeria e painel de controlo.
+
+**B. Convite publicado:** experiência visual independente, imersiva e adaptada à identidade do evento, sem elementos desnecessários da plataforma.
+
+[Wedding Invitation Wording and Etiquette: The Full Guide | Saventify](https://images.openai.com/static-rsc-4/mIB71zhiwRrUHJ3G2ible5lfw_mrwA3rd-aVm20TeofYXBCrVWThdDbu2685-hMBni88qHza42fTJW2uWS07-jXEcd2bXbTKR-pVSZjc040Dijdtcgis4nRHc3DVFRfpWgBhpkeb2Rbk1Q8UxRIfwdVBHZmFbva-DDBW3EGSRvE?purpose=inline)
+
+[Clemix Boda · Invitaciones digitales de matrimonio](https://images.openai.com/static-rsc-4/cGFyxrh9hNz-fUe3ADPbeBcjCj9iptKNUIQhn0luVfxHUFAvwySvw8gnOBNPvpowJLFidFLw2ROJEHsGNeGlYUuoR-yLqkKa-sziYedEoX1IjMX4bSRqEiKrDMwns7aNSb9aUsqLbU97EN4JwJE6sCQ6VDPQWmy_A-Vcw8sLaXk?purpose=inline)
+
+[Editorial Dawn Wedding Website Template | Lovable](https://images.openai.com/static-rsc-4/ZSES-JnwvBrqzCsOd8mdDP-X4Y0hZv0PP5YoE0tFEv6JgiKr0sqmn7DWXHP2MxH8VDAl1-bHtvDEs2R4FJ1MvRdt3ynKxuE2BG7F9VIIQO4IAsM2BI7aMMBkMzGO8QDWuO0lU1MyywhUjpKB8wLb_KTS_vnqxu2ZtgRHRstNCgU?purpose=inline)
+
+18
+
+# **4. MOTOR DE ANIMAÇÕES CINEMATOGRÁFICAS**
+
+Esta é a funcionalidade mais importante de toda a aplicação.
+
+Desenvolver um motor próprio de experiências visuais, que permita combinar diferentes animações sem comprometer a velocidade de carregamento.
+
+## **4.1. Abertura dos convites**
+
+Criar uma biblioteca de experiências:
+
+1. Portas duplas majestosas que se abrem.
+2. Porta antiga com puxador dourado.
+3. Envelope elegante que se abre.
+4. Carta que desliza para fora do envelope.
+5. Cortinas de teatro que se afastam.
+6. Caixa de presente que se abre.
+7. Livro que se abre e revela o convite.
+8. Efeito de luz que revela o conteúdo.
+9. Efeito de partículas que se transformam no convite.
+10. Revelação cinematográfica com zoom e profundidade.
+
+[White & Gold Castle Ballroom](https://images.openai.com/static-rsc-4/mf9F3MrUDPWFrjXP-r1cpROnSnc5B4ZAiHsu5emsy04gYxGwhwa2cgrunjPjSKuL3vmX2rSCPtkIbDwNxwM1gaMT5wyUHE_cJhjI-73TRX59QeS0zRX7NQXCDA5uUf2mYNxKf0UCWhhMIUBTpo0Kkk8lXFMxX3ALbKpIsH-g7zQ?purpose=inline)
+
+[9279 - Krém tokos elegáns esküvői meghívó](https://images.openai.com/static-rsc-4/VoqqrkpMdCsewDxDV6hnoYRhvn0qDJKzg3e1bvtf1HQ08xsEKxZ64JhSZLqQNrPAtWxEsvk_3LhNJjG8OxyPxnrgrCkZHuWhoW0NcBQ0kKyXlmOgQhs3IKpBQsmIPt2bAeWAXUQUJN6iDolvy84sUq4Tb9bL26a068lwOJsVn9k?purpose=inline)
+
+[About Us | Louder Drama](https://images.openai.com/static-rsc-4/kFCcqydF3gBI-O2jvJzRg9vaoaRsT2kN920rXFO_Urh4ZxmTeJnuS2G5-BFhYUVUY8tQw8e_Ab-s1Cjkk4D2LwtklBdds37_9QzR3wQs3GbamfvTE0kBf2G8E_m_5Icw4KFwwjrXLoCxood1N5OONUIXb8oexmFWDWAiRl6n0hg?purpose=inline)
+
+15
+
+## **4.2. Efeitos durante a navegação**
+
+Implementar:
+
+- Parallax 3D.
+- Scroll animations.
+- Zoom in e zoom out.
+- Fade in e fade out.
+- Slide up e slide down.
+- Revelação de texto por palavras ou linhas.
+- Imagens que aparecem progressivamente.
+- Transições cinematográficas entre secções.
+- Pétalas de rosas em movimento.
+- Partículas douradas.
+- Brilhos e iluminação.
+- Desfoque progressivo.
+- Efeito de profundidade.
+- Animações sincronizadas com o scroll.
+
+## **4.3. Configuração das animações**
+
+O utilizador poderá definir:
+
+- Tipo de animação.
+- Velocidade.
+- Intensidade.
+- Duração.
+- Direcção.
+- Atraso de entrada.
+- Efeito de saída.
+- Comportamento durante o scroll.
+- Efeitos de abertura.
+- Música de fundo.
+
+As animações deverão funcionar nos dois sentidos do scroll. Ao subir, os elementos deverão acompanhar a navegação de forma natural, sem desaparecer de forma inesperada nem ficar presos.
+
+Utilizar tecnologias como CSS Animations, Web Animations API, Intersection Observer e GSAP quando necessário, com optimização para dispositivos móveis.
+
+Implementar suporte a `prefers-reduced-motion`, evitando que animações sejam obrigatórias para aceder à informação.
+
+# **5. EDITOR VISUAL PROFISSIONAL**
+
+Criar um editor de convites completo, sem necessidade de escrever código.
+
+O editor deverá apresentar três áreas:
+
+- Barra lateral esquerda: ferramentas, elementos e secções.
+- Área central: pré-visualização do convite.
+- Barra lateral direita: propriedades e configurações do elemento seleccionado.
+
+[Framer vs Webflow: key differences that matter most](https://images.openai.com/static-rsc-4/7L2B0Bg3OVK1Kyi1bujcbD16jJO5GDfuVV8ht41q8RABt5bqEMZ6qbnTQEqt3PxBcKHscTslP9rS2DRa0I209wxSGmu0icZogTXRgH9ZRATLkreFBdl1pygL-kc4hJJweGd0nlYePCSL7divLvEmK35HZJjYzDS_t9ttU2l5daY?purpose=inline)
+
+[sommo.io](https://www.sommo.io/blog/framer-vs-webflow?utm_source=chatgpt.com)
+
+## **Ferramentas do editor**
+
+**Textos**
+
+- Adicionar títulos e subtítulos.
+- Editar parágrafos.
+- Alterar tamanho, cor, alinhamento e espaçamento.
+- Escolher fontes.
+- Aplicar animações aos textos.
+
+**Imagens e vídeos**
+
+- Upload de fotografias.
+- Upload de vídeos.
+- Recortar e reposicionar.
+- Definir fundos.
+- Aplicar efeitos visuais.
+- Adicionar galerias.
+
+**Elementos decorativos**
+
+- Flores.
+- Molduras.
+- Linhas.
+- Ícones.
+- Corações.
+- Ornamentos.
+- Partículas.
+- Ilustrações.
+- Elementos personalizados.
+
+**Fundos**
+
+- Cores sólidas.
+- Gradientes.
+- Fotografias.
+- Vídeos.
+- Texturas.
+- Fundos animados.
+
+**Editor de secções**
+
+- Adicionar secções.
+- Eliminar secções.
+- Duplicar secções.
+- Ocultar secções.
+- Reordenar por arrastar e largar.
+- Editar cada secção individualmente.
+
+**Controlos gerais**
+
+- Desfazer e refazer.
+- Guardar automaticamente.
+- Pré-visualizar.
+- Visualizar em telemóvel.
+- Visualizar em computador.
+- Duplicar convite.
+- Guardar como modelo pessoal.
+
+O editor deverá mostrar uma pré-visualização fiel do resultado final, incluindo animações, tipografia, espaçamentos e comportamento responsivo.
+
+# **6. CONSTRUTOR INTELIGENTE DE CONVITES**
+
+Ao clicar em "Criar convite", iniciar um assistente de criação.
+
+### **Etapa 1 — Escolher categoria**
+
+O utilizador selecciona o tipo de evento.
+
+### **Etapa 2 — Escolher modelo**
+
+Apresentar uma galeria visual de modelos, com filtros por categoria, estilo, cor e tipo de abertura.
+
+### **Etapa 3 — Inserir informações**
+
+Carregar automaticamente o formulário específico da categoria.
+
+### **Etapa 4 — Escolher abertura**
+
+Seleccionar portas, envelopes, cortinas, caixas ou outras experiências.
+
+### **Etapa 5 — Personalizar animações**
+
+Escolher efeitos de entrada, saída, scroll, partículas e música.
+
+### **Etapa 6 — Personalizar conteúdo**
+
+Adicionar fotografias, vídeos, textos, informações e secções.
+
+### **Etapa 7 — Pré-visualização**
+
+Apresentar uma simulação completa, com todas as interacções.
+
+### **Etapa 8 — Publicação**
+
+Permitir publicar o convite, gerar o link exclusivo e partilhar.
+
+# **7. INFORMAÇÕES E SECÇÕES DOS CONVITES**
+
+O sistema deverá permitir que cada convite tenha várias secções, sem limite artificial de conteúdo, respeitando os limites de armazenamento do plano.
+
+## **Secções disponíveis**
+
+| Secção               | Conteúdo                |
+| -------------------- | ----------------------- |
+| Capa                 | Nome e apresentação     |
+| Mensagem             | Texto especial          |
+| História             | História dos anfitriões |
+| Data                 | Dia, mês e horário      |
+| Contagem decrescente | Temporizador            |
+| Localização          | Morada e mapa           |
+| Programa             | Cronograma              |
+| Fotografias          | Galeria de imagens      |
+| Vídeos               | Vídeos de apresentação  |
+| Dress code           | Vestuário recomendado   |
+| Presentes            | Lista ou informações    |
+| Contactos            | Telefone e WhatsApp     |
+| RSVP                 | Confirmação de presença |
+| Agradecimento        | Mensagem final          |
+
+Todas as secções deverão ser opcionais e personalizáveis.
+
+O sistema deverá permitir alterar a ordem das secções, adicionar secções personalizadas e configurar diferentes estilos de apresentação.
+
+## **7.1. Funcionalidades especiais**
+
+**Contagem decrescente:** dias, horas, minutos e segundos até ao evento.
+
+**Localização:** mapa interactivo, endereço e botão para abrir direcções.
+
+**RSVP:** confirmação de presença, nome do convidado, quantidade de acompanhantes e observações.
+
+**WhatsApp:** botão para contactar os organizadores com uma mensagem pré-preenchida.
+
+**Galeria:** fotografias com efeitos de transição e visualização ampliada.
+
+**Música:** música ambiente com controlos de reprodução. O som só deverá começar após uma interacção do utilizador, respeitando as políticas dos navegadores.
+
+# **8. SISTEMA DE INGRESSOS DIGITAIS**
+
+Criar um módulo independente para produção de ingressos digitais.
+
+Funcionalidades:
+
+- Criação de eventos.
+- Definição de categorias de ingresso.
+- Ingressos normais e VIP.
+- Numeração automática.
+- QR Code único por ingresso.
+- Nome do participante.
+- Data e local.
+- Identificação do organizador.
+- Estado do ingresso.
+- Painel de validação.
+- Scanner de QR Code.
+- Registo de entradas.
+- Bloqueio de reutilização do mesmo ingresso.
+
+A validação deverá ser efectuada no servidor, com controlo transaccional para impedir a utilização simultânea do mesmo ingresso em diferentes dispositivos.
+
+Os ingressos deverão ter uma página de apresentação e uma versão digital de fácil utilização.
+
+# **9. PUBLICAÇÃO E PARTILHA**
+
+Cada convite publicado deverá ter um endereço exclusivo.
+
+Exemplos:
+
+- `invitastudio.com/i/ana-miguel`
+- `invitastudio.com/i/aniversario-maria`
+- `invitastudio.com/i/defesa-joao`
+
+O sistema deverá permitir:
+
+- Criar slug personalizado.
+- Gerar link público.
+- Copiar link.
+- Partilhar directamente no WhatsApp.
+- Gerar QR Code do convite.
+- Definir convite público ou privado.
+- Adicionar palavra-passe, se desejado.
+- Despublicar convite.
+- Editar um convite já publicado sem alterar o seu endereço.
+
+Implementar metadados Open Graph para que a partilha no WhatsApp apresente uma imagem de capa, título e descrição adequados.
+
+A página pública deverá abrir directamente no convite, sem exigir que o convidado tenha conta na INVITTA STUDIO.
+
+# **10. ARQUITECTURA TECNOLÓGICA — CLOUDFLARE**
+
+
+
+Obrigatório
+
+**Cloudflare como infraestrutura central do projecto.**
+
+
+
+Não utilizar Supabase, Firebase, MongoDB Atlas ou outro serviço externo como base principal de dados.
+
+A arquitectura deverá ser concebida para funcionar nativamente com os serviços Cloudflare.
+
+## **Arquitectura INVITTA STUDIO**
+
+**Aplicação Web**
+
+React + TypeScript + interface responsiva
+
+**Cloudflare Workers**
+
+API, autenticação, lógica de negócio e publicação
+
+**D1**
+
+Base de dados SQL
+
+**R2**
+
+Imagens, vídeos e ficheiros
+
+**KV**
+
+Cache e configurações rápidas
+
+**Turnstile**
+
+Protecção contra bots
+
+**Cloudflare CDN e domínio**
+
+Distribuição global e entrega rápida dos convites
+
+## **10.1. Cloudflare D1 — Base de dados principal**
+
+Utilizar Cloudflare D1 com SQLite para guardar todos os dados estruturados.
+
+Criar uma estrutura relacional organizada, com migrations versionadas.
+
+### **Tabelas obrigatórias**
+
+| Tabela               | Responsabilidade                      |
+| -------------------- | ------------------------------------- |
+| users                | Utilizadores                          |
+| user_profiles        | Dados dos perfis                      |
+| roles                | Perfis de acesso                      |
+| plans                | Planos de subscrição                  |
+| subscriptions        | Subscrições                           |
+| payments             | Pagamentos                            |
+| payment_proofs       | Comprovativos                         |
+| invitation_projects  | Projectos de convites                 |
+| invitations          | Convites publicados                   |
+| invitation_sections  | Secções dos convites                  |
+| invitation_elements  | Elementos do editor                   |
+| invitation_templates | Modelos disponíveis                   |
+| template_categories  | Categorias dos modelos                |
+| animation_presets    | Configurações de animações            |
+| invitation_media     | Referências de ficheiros              |
+| guests               | Lista de convidados                   |
+| rsvp_responses       | Confirmações                          |
+| events               | Eventos                               |
+| tickets              | Ingressos                             |
+| ticket_categories    | Categorias de ingressos               |
+| ticket_scans         | Registos de validação                 |
+| qr_tokens            | Identificadores de validação          |
+| activity_logs        | Histórico de actividades              |
+| system_settings      | Configurações globais                 |
+| notifications        | Notificações                          |
+| custom_domains       | Domínios personalizados, se aplicável |
+
+Criar chaves primárias, chaves estrangeiras, índices, restrições de integridade e timestamps.
+
+Não armazenar imagens e vídeos directamente nas tabelas D1. Guardar apenas metadados e referências para o Cloudflare R2.
+
+## **10.2. Cloudflare R2 — Armazenamento**
+
+Utilizar R2 para armazenar:
+
+- Fotografias dos convites.
+- Fotografias dos anfitriões.
+- Vídeos de apresentação.
+- Fundos personalizados.
+- Elementos decorativos.
+- Ficheiros de áudio.
+- Modelos gráficos.
+- Capas dos convites.
+- Outros recursos multimédia.
+
+Criar buckets organizados ou prefixos lógicos:
+
+```
+users/
+invitations/
+templates/
+media/images/
+media/videos/
+media/audio/
+media/backgrounds/
+tickets/
+system/
+```
+
+Implementar:
+
+- Upload seguro.
+- Validação do tipo MIME.
+- Limites de tamanho por plano.
+- Verificação de extensões.
+- Nomes únicos para os ficheiros.
+- Eliminação de ficheiros não utilizados.
+- Controlo de permissões.
+- Geração de miniaturas.
+- Optimização de imagens.
+- Protecção de uploads.
+- URLs públicas ou assinadas, conforme a finalidade.
+
+Utilizar URLs assinadas ou uploads controlados pelo servidor quando os ficheiros não devam ser públicos.
+
+## **10.3. Cloudflare Workers — Backend**
+
+Todos os processos importantes deverão passar por APIs seguras.
+
+Responsabilidades:
+
+- Autenticação e autorização.
+- Gestão de utilizadores.
+- Criação e edição de convites.
+- Gestão de modelos.
+- Publicação.
+- Gestão de planos.
+- Processamento de pagamentos.
+- Upload de ficheiros.
+- Gestão de convidados.
+- RSVP.
+- Criação e validação de ingressos.
+- QR Codes.
+- Gestão administrativa.
+- Protecção contra abusos.
+- Limites de utilização.
+- Registo de actividades.
+
+O frontend nunca deverá ter acesso directo às credenciais administrativas ou às permissões internas do sistema.
+
+## **10.4. Cloudflare KV**
+
+Utilizar KV apenas para dados adequados a cache e leitura rápida:
+
+- Configurações públicas.
+- Dados de apresentação de modelos.
+- Cache de convites publicados.
+- Configurações de interface.
+- Metadados temporários.
+
+Não utilizar KV como substituto do D1 para pagamentos, saldos, RSVP ou validações que exijam consistência transaccional.
+
+## **10.5. Outros serviços Cloudflare**
+
+- Cloudflare Pages ou Workers Static Assets para disponibilizar a aplicação.
+- Cloudflare CDN para distribuição de recursos.
+- Cloudflare Turnstile para protecção de formulários.
+- Cloudflare Queues para tarefas assíncronas, quando necessário.
+- Cloudflare Cron Triggers para tarefas agendadas.
+- Cloudflare Analytics para monitorização.
+
+**Regra técnica:** a aplicação deve funcionar dentro das limitações reais dos serviços Cloudflare, incluindo limites de execução, armazenamento, tamanho de ficheiros e consultas. Não simular funcionalidades que não estejam efectivamente implementadas.
+
+# **11. AUTENTICAÇÃO E CONTAS DE UTILIZADOR**
+
+Criar sistema completo de autenticação.
+
+Funcionalidades:
+
+- Criar conta.
+- Iniciar sessão.
+- Terminar sessão.
+- Recuperar palavra-passe.
+- Verificar e-mail.
+- Editar perfil.
+- Alterar palavra-passe.
+- Eliminar conta.
+- Consultar plano actual.
+- Consultar utilização.
+- Histórico de pagamentos.
+
+Implementar sessões seguras, cookies HttpOnly, Secure e SameSite, protecção CSRF quando aplicável, hashing seguro de palavras-passe e limitação de tentativas de autenticação.
+
+Criar controlo de acesso baseado em funções (RBAC).
+
+Perfis:
+
+- Administrador principal.
+- Administrador.
+- Cliente.
+- Organizador de eventos.
+- Operador de validação de ingressos.
+
+Um utilizador nunca poderá consultar ou modificar dados privados pertencentes a outro utilizador.
+
+# **12. PAINEL DO UTILIZADOR**
+
+Criar um dashboard premium com:
+
+[Premium Digital Invitations for Weddings and Events](https://images.openai.com/static-rsc-4/HCYnXaR-hMfLWdLQ8jNyvfzDsiToUFWV_cBGLXMATc9V2D89Rt5FccLoi74RrRvDM9zXtZOKJbQ8txtib50VY1_ruD8orS7xajl_CUih6UOXjnsFzD58FqGky69rNdWx0LDrkdb4nmzo82tL2jyIyx83g94cx498d8VzdNB57YA?purpose=inline)
+
+[invareo.events](https://www.invareo.events/?utm_source=chatgpt.com)
+
+- Total de convites criados.
+- Convites publicados.
+- Convites em rascunho.
+- Visualizações dos convites.
+- Confirmações de presença.
+- Ingressos emitidos.
+- Ingressos validados.
+- Espaço de armazenamento utilizado.
+- Plano actual.
+- Histórico de actividades.
+
+Menu lateral:
+
+1. Visão geral.
+2. Criar convite.
+3. Meus convites.
+4. Modelos.
+5. Biblioteca multimédia.
+6. Convidados.
+7. Confirmações RSVP.
+8. Ingressos.
+9. Estatísticas.
+10. Subscrição e pagamentos.
+11. Perfil.
+12. Definições.
+
+No telemóvel, converter o menu lateral num menu responsivo, com navegação acessível e sem elementos cortados.
+
+# **13. MONETIZAÇÃO E PLANOS**
+
+Desenvolver uma estrutura comercial configurável pelo administrador.
+
+Criar três planos iniciais, cujos preços e limites sejam editáveis.
+
+**FREE**
+
+# **Gratuito**
+
+- Modelos gratuitos.
+- Número limitado de convites.
+- Animações básicas.
+- Marca INVITTA.
+- Links públicos.
+
+**PREMIUM**
+
+Plano recomendado
+
+# **Preço configurável**
+
+- Modelos premium.
+- Animações cinematográficas.
+- Música personalizada.
+- Sem marca de água.
+- Personalização avançada.
+- Estatísticas.
+- Mais espaço de armazenamento.
+
+**PRO / BUSINESS**
+
+# **Preço configurável**
+
+- Todos os recursos premium.
+- Gestão de vários eventos.
+- Ingressos com QR Code.
+- Gestão de equipas.
+- Gestão avançada de convidados.
+- Identidade visual própria.
+- Domínios personalizados, se habilitados.
+
+O sistema deverá permitir pagamentos por:
+
+- Referência ou transferência bancária.
+- Multicaixa Express, através de integração com fornecedor autorizado.
+- Cartão bancário, através de gateway compatível.
+- Outros métodos que o administrador habilitar.
+
+Implementar pagamentos com estados:
+
+`Pendente`, `Em análise`, `Aprovado`, `Recusado`, `Expirado` e `Reembolsado`.
+
+Quando o utilizador enviar comprovativo, deverá ser possível analisá-lo no painel administrativo.
+
+A aprovação deverá activar automaticamente o plano correspondente.
+
+**Regra crítica:** nunca activar duas vezes a mesma subscrição por causa de notificações duplicadas. Implementar idempotência, validação no servidor e histórico de transacções.
+
+# **14. PAINEL ADMINISTRATIVO MASTER**
+
+Criar um painel administrativo independente, acessível apenas a utilizadores autorizados.
+
+O administrador principal deverá controlar toda a aplicação sem precisar de alterar código.
+
+[SaaS Platform Development Services](https://images.openai.com/static-rsc-4/c_OfA0yJmQ-bevEF67BXzyqdEtb2K1vNQAhMsH9WYHkgIshTt03zRicL4LtGK52wNiJ7VsiHgrbt1YuVi0P8mfD0kc4RnFWHSk3HNJ1eOZcjOV20j0_HUqf5zdtGtSm4fhRsWW9L0GYSqTI9swIDS2fv2UBA6lvPh-n8dTpDT5I?purpose=inline)
+
+[designbub.com](https://designbub.com/saas-platforms?utm_source=chatgpt.com)
+
+## **Menu administrativo**
+
+| Área          | Funcionalidades                    |
+| ------------- | ---------------------------------- |
+| Dashboard     | Indicadores gerais                 |
+| Utilizadores  | Criar, editar, bloquear e eliminar |
+| Convites      | Consultar, editar e remover        |
+| Modelos       | Criar e gerir modelos              |
+| Categorias    | Adicionar e editar categorias      |
+| Animações     | Gerir presets cinematográficos     |
+| Multimédia    | Gerir recursos gráficos            |
+| Planos        | Criar e configurar planos          |
+| Pagamentos    | Aprovar e rejeitar pagamentos      |
+| Subscrições   | Activar, suspender e expirar       |
+| Ingressos     | Consultar e gerir eventos          |
+| Estatísticas  | Relatórios e métricas              |
+| Configurações | Controlar a plataforma             |
+| Segurança     | Auditoria e registos               |
+
+## **Gestão de modelos**
+
+O administrador poderá:
+
+- Cadastrar modelos de casamento.
+- Cadastrar modelos de aniversário.
+- Cadastrar modelos empresariais.
+- Cadastrar modelos académicos.
+- Adicionar capas.
+- Definir categorias.
+- Configurar secções padrão.
+- Definir animações de abertura.
+- Configurar efeitos de scroll.
+- Definir quais os modelos gratuitos ou premium.
+- Activar e desactivar modelos.
+- Duplicar modelos.
+
+## **Gestão de animações**
+
+Criar uma biblioteca administrativa de animações.
+
+O administrador poderá disponibilizar novos efeitos e controlar quais os planos que têm acesso a cada efeito.
+
+Não exigir alterações no código para activar ou desactivar presets já suportados pelo motor de animação.
+
+## **Gestão global**
+
+Permitir configurar:
+
+- Nome e logótipo da plataforma.
+- Domínio principal.
+- E-mail de suporte.
+- Contacto WhatsApp.
+- Moeda.
+- Idioma.
+- Preços.
+- Limites dos planos.
+- Limites de uploads.
+- Tamanho máximo de ficheiros.
+- Política de armazenamento.
+- Marca de água.
+- Termos e condições.
+- Política de privacidade.
+
+Todas as alterações deverão ser guardadas na base de dados e reflectidas nas respectivas áreas da aplicação.
+
+# **15. ESTRUTURA TÉCNICA DO EDITOR E DOS CONVITES**
+
+O editor deverá utilizar uma arquitectura baseada em dados, evitando criar um componente diferente para cada convite.
+
+Criar um motor de renderização que interprete uma estrutura JSON validada.
+
+Exemplo ilustrativo:
+
+```
+{
+  "invitation": {
+    "title": "Ana & Miguel",
+    "category": "wedding",
+    "theme": "romantic-gold",
+    "opening": {
+      "type": "double-doors",
+      "duration": 3500,
+      "sound": true
+    },
+    "sections": [
+      {
+        "id": "cover",
+        "type": "hero",
+        "animation": "cinematic-reveal"
+      },
+      {
+        "id": "story",
+        "type": "text-image",
+        "animation": "fade-up"
+      },
+      {
+        "id": "date",
+        "type": "countdown",
+        "animation": "zoom-in"
+      },
+      {
+        "id": "location",
+        "type": "map",
+        "animation": "parallax"
+      },
+      {
+        "id": "rsvp",
+        "type": "confirmation",
+        "animation": "fade-up"
+      }
+    ]
+  }
+}
+```
+
+Esta estrutura é apenas um exemplo de configuração. O sistema deverá validar os dados com schemas, controlar versões e assegurar que os modelos publicados continuam a funcionar mesmo depois de futuras actualizações.
+
+## **Requisitos do motor**
+
+- Renderização dinâmica.
+- Componentes reutilizáveis.
+- Secções independentes.
+- Animações configuráveis.
+- Suporte a conteúdos multimédia.
+- Gestão de versões.
+- Compatibilidade entre modelos.
+- Pré-visualização em tempo real.
+- Persistência automática.
+- Recuperação de rascunhos.
+
+O conteúdo publicado deverá ser independente da interface do editor. Uma alteração no editor não poderá destruir convites já publicados.
+
+# **16. TECNOLOGIAS E ORGANIZAÇÃO DO CÓDIGO**
+
+Adoptar uma arquitectura moderna e sustentável.
+
+| Camada        | Tecnologia                        |
+| ------------- | --------------------------------- |
+| Frontend      | React                             |
+| Linguagem     | TypeScript                        |
+| Build         | Vite                              |
+| Estilização   | Tailwind CSS                      |
+| Componentes   | Biblioteca UI reutilizável        |
+| Animações     | GSAP + CSS                        |
+| Backend       | Cloudflare Workers                |
+| Base de dados | Cloudflare D1                     |
+| Armazenamento | Cloudflare R2                     |
+| Cache         | Cloudflare KV                     |
+| Segurança     | Turnstile + RBAC                  |
+| Validação     | Zod                               |
+| ORM           | Drizzle ORM                       |
+| QR Code       | Biblioteca compatível com browser |
+| Mapas         | Serviço de mapas configurável     |
+| Deploy        | Cloudflare                        |
+
+Organizar o projecto por módulos, separando:
+
+```
+src/
+  app/
+  components/
+  layouts/
+  pages/
+  features/
+    authentication/
+    dashboard/
+    invitation-builder/
+    invitation-renderer/
+    templates/
+    animations/
+    media-library/
+    guests/
+    rsvp/
+    tickets/
+    payments/
+    subscriptions/
+    administration/
+  hooks/
+  services/
+  schemas/
+  types/
+  utils/
+
+workers/
+  api/
+    authentication/
+    invitations/
+    templates/
+    media/
+    guests/
+    rsvp/
+    tickets/
+    payments/
+    administration/
+  middleware/
+  services/
+
+database/
+  migrations/
+  seeds/
+
+public/
+  assets/
+  icons/
+  fonts/
+```
+
+Separar claramente frontend, backend, lógica de negócio, acesso à base de dados e serviços externos.
+
+Não colocar segredos no código frontend, ficheiros públicos, repositórios GitHub ou variáveis expostas ao navegador.
+
+# **17. RESPONSIVIDADE E EXPERIÊNCIA MOBILE**
+
+A maior parte dos convidados abrirá os convites pelo telemóvel.
+
+Por isso, o desenvolvimento mobile-first é obrigatório.
+
+Garantir:
+
+- Layout adaptável a todos os tamanhos de ecrã.
+- Scroll vertical fluido.
+- Botões grandes e acessíveis.
+- Tipografia legível.
+- Imagens optimizadas.
+- Vídeos com carregamento controlado.
+- Animações leves.
+- Áreas clicáveis adequadas.
+- Compatibilidade com Android e iOS.
+- Compatibilidade com Chrome, Safari e outros navegadores modernos.
+- Funcionamento através de links partilhados no WhatsApp.
+
+O convite deverá abrir rapidamente, sem exigir instalação de aplicação.
+
+# **18. SEGURANÇA E PROTECÇÃO DOS DADOS**
+
+Implementar segurança desde a arquitectura inicial.
+
+Requisitos obrigatórios:
+
+1. Autenticação segura.
+2. Controlo de permissões no servidor.
+3. Protecção contra SQL Injection.
+4. Protecção XSS.
+5. Protecção CSRF quando aplicável.
+6. Rate limiting.
+7. Validação de todos os inputs.
+8. Protecção de uploads.
+9. Controlo de acesso aos ficheiros.
+10. Protecção de dados pessoais.
+11. Registo de operações administrativas.
+12. Backups e procedimentos de recuperação.
+13. Políticas de retenção e eliminação de dados.
+14. Protecção de endpoints públicos contra abuso.
+
+Implementar ainda mecanismos de exportação e eliminação dos dados dos utilizadores, conforme as políticas de privacidade aplicáveis.
+
+# **19. DESEMPENHO E OPTIMIZAÇÃO**
+
+A plataforma deve ser rápida mesmo quando um convite tiver muitas fotografias, secções e animações.
+
+Implementar:
+
+- Lazy loading de imagens e vídeos.
+- Conversão e optimização de imagens para WebP/AVIF.
+- Carregamento progressivo.
+- Pré-carregamento apenas de recursos essenciais.
+- Cache de conteúdo público.
+- Compressão.
+- Paginação nas listagens.
+- Consultas SQL optimizadas.
+- Índices adequados.
+- Evitar renderizações desnecessárias.
+- Separação de código por módulos.
+- Monitorização de erros.
+- Monitorização de desempenho.
+
+Não carregar todas as fotografias, animações e vídeos simultaneamente quando o convidado abre a página.
+
+O convite deverá continuar a apresentar todas as informações essenciais mesmo quando uma animação ou ficheiro multimédia falhar.
+
+# **20. TESTES E GARANTIA DE QUALIDADE**
+
+Antes de considerar a aplicação concluída, realizar testes reais de todas as funcionalidades.
+
+| Teste          | Resultado obrigatório                |
+| -------------- | ------------------------------------ |
+| Registo        | Conta criada e guardada no D1        |
+| Login          | Autenticação funcional               |
+| Criação        | Convite persistido                   |
+| Editor         | Alterações guardadas                 |
+| Upload         | Ficheiro armazenado no R2            |
+| Publicação     | Link público funcional               |
+| Scroll         | Navegação nos dois sentidos          |
+| Animações      | Funcionamento em dispositivos móveis |
+| RSVP           | Respostas guardadas                  |
+| QR Code        | Validação no servidor                |
+| Pagamento      | Estado correctamente actualizado     |
+| Administração  | Alterações persistidas               |
+| Responsividade | Sem elementos cortados               |
+| Segurança      | Sem acesso indevido aos dados        |
+
+Executar testes unitários, testes de integração e testes end-to-end.
+
+Testar especialmente:
+
+- Criação e edição de convites extensos.
+- Perda de ligação durante a gravação.
+- Recuperação de rascunhos.
+- Abertura de links públicos.
+- Pagamentos repetidos.
+- Validação simultânea de ingressos.
+- Ficheiros inválidos.
+- Utilizadores sem permissões.
+- Migrações de base de dados.
+
+# **21. DEPLOY E CONFIGURAÇÃO CLOUDFLARE**
+
+Preparar o projecto para publicação real na infraestrutura Cloudflare.
+
+Criar os seguintes ficheiros e configurações:
+
+- `wrangler.jsonc` ou configuração Wrangler equivalente.
+- `package.json`.
+- `tsconfig.json`.
+- Configuração Vite.
+- Migrations D1.
+- Configuração R2.
+- Configuração KV.
+- Workers API.
+- Variáveis de ambiente.
+- Ficheiro `.env.example`.
+- Documentação de instalação.
+- Scripts de desenvolvimento e produção.
+
+Preparar comandos de execução e publicação, incluindo:
+
+```
+npm install
+npm run dev
+npm run build
+npx wrangler d1 migrations apply DB --local
+npx wrangler d1 migrations apply DB --remote
+npx wrangler deploy
+```
+
+Adaptar os nomes dos recursos aos identificadores reais criados na conta Cloudflare.
+
+O projecto deverá incluir instruções claras para:
+
+1. Criar a base de dados D1.
+2. Criar os buckets R2.
+3. Criar os namespaces KV.
+4. Configurar os bindings dos Workers.
+5. Configurar variáveis e segredos.
+6. Executar migrations.
+7. Criar o primeiro administrador.
+8. Publicar a aplicação.
+9. Configurar o domínio.
+10. Verificar o funcionamento em produção.
+
+Não inventar IDs de recursos Cloudflare. Utilizar placeholders documentados até os recursos reais serem configurados.
+
+# **22. REGRAS OBRIGATÓRIAS DE DESENVOLVIMENTO**
+
+Estas regras devem ser respeitadas durante todo o desenvolvimento.
+
+**REGRA 1 — FUNCIONALIDADE REAL**
+
+Não criar botões decorativos. Todos os botões, menus, formulários, filtros, editores e funcionalidades devem executar as operações correspondentes.
+
+**REGRA 2 — PERSISTÊNCIA**
+
+Todos os dados importantes devem ser guardados no Cloudflare D1 ou R2, conforme a sua natureza. Não utilizar dados fictícios como substitutos da base de dados em produção.
+
+**REGRA 3 — SINCRONIZAÇÃO**
+
+Quando o administrador adicionar, editar, eliminar ou desactivar modelos, categorias, preços ou funcionalidades, as alterações devem reflectir-se nas áreas correspondentes.
+
+**REGRA 4 — MOTOR DE CONVITES**
+
+Todos os convites devem utilizar o mesmo motor de renderização, com configurações próprias, modelos e animações independentes.
+
+**REGRA 5 — EXPERIÊNCIA CINEMATOGRÁFICA**
+
+Todos os convites devem permitir uma experiência de abertura e navegação animada. Não limitar os efeitos cinematográficos aos modelos de casamento.
+
+**REGRA 6 — LINKS INDEPENDENTES**
+
+Cada convite publicado deve possuir um URL próprio e permanente, enquanto estiver publicado. As rotas públicas devem funcionar mesmo quando abertas directamente, sem passar pela página inicial da aplicação.
+
+**REGRA 7 — ADMINISTRAÇÃO COMPLETA**
+
+O administrador deve conseguir controlar a plataforma sem precisar de modificar ficheiros ou escrever código.
+
+**REGRA 8 — NÃO PERDER DADOS**
+
+Implementar autosave, tratamento de erros, recuperação de rascunhos e confirmação de operações destrutivas.
+
+**REGRA 9 — NÃO QUEBRAR FUNCIONALIDADES EXISTENTES**
+
+Todas as novas funcionalidades devem respeitar a arquitectura e os dados já existentes.
+
+**REGRA 10 — QUALIDADE DE PRODUÇÃO**
+
+Não considerar concluído apenas porque a interface está bonita. A aplicação deve ter operações reais, dados persistentes, segurança, testes e publicação funcional.
+
+# **23. PLANO DE IMPLEMENTAÇÃO**
+
+Desenvolver por fases, sem tentar construir tudo desorganizadamente.
+
+1. **Fase 1 — Fundação**
+
+   Arquitectura, estrutura de pastas, Cloudflare, D1, R2, autenticação e sistema de permissões.
+2. **Fase 2 — Interface e dashboard**
+
+   Design system, dashboard, menus, perfil e gestão de projectos.
+3. **Fase 3 — Biblioteca de modelos**
+
+   Categorias, modelos, pré-visualizações e gestão administrativa.
+4. **Fase 4 — Editor visual**
+
+   Ferramentas de edição, secções, elementos, multimédia, autosave e pré-visualização.
+5. **Fase 5 — Motor cinematográfico**
+
+   Portas, envelopes, cortinas, transições, scroll animations, parallax, áudio e efeitos.
+6. **Fase 6 — Publicação**
+
+   Links exclusivos, páginas públicas, partilha e QR Codes.
+7. **Fase 7 — Funcionalidades de eventos**
+
+   RSVP, convidados, contagem decrescente, mapas, ingressos e validação.
+8. **Fase 8 — Monetização**
+
+   Planos, pagamentos, subscrições e limites de utilização.
+9. **Fase 9 — Painel administrativo**
+
+   Gestão global, relatórios, configurações e auditoria.
+10. **Fase 10 — Testes e publicação**
+
+    Testes completos, correcção de erros, optimização e deploy Cloudflare.
+
+# **24. RESULTADO FINAL ESPERADO**
+
+[This item is unavailable - Etsy](https://images.openai.com/static-rsc-4/VQ2sGZ9SxKnP6SiD3DascXvkrF_8rVfqNBD1G_pbPvPlnp2k54nE0XDOhPAFJqkmfvOxIKg7IYWoCaAwTMHq-1ZH6iWAKnXMDfBqAnM371LF1vkP8UNx2DSjh6vtgz2rnT7ou00Z2BbmUQJi9dAYheWqrReDrhR2FjCFvDIu24E?purpose=inline)
+
+[Champagne 40th Birthday Video Invitation for Women, Animated Gold Canva Evite, Elegant Phone Invite, Editable Digital Template + Thank You - Etsy New Zealand](https://images.openai.com/static-rsc-4/sLbOAy6NjpUmTBANNRLbResTXoeijiZGaMFqtitDaCyv6fgqx67afrBSpRG_VpXC6BwDAL5TZ94pLmAMj-0cj3i062H8nWvMLPrmIprhIUG11hqvXGGsVI1e3ObkSs8cRXYtXd61oAUcJQxn0KHESEfbTqsPC0fLRz7MNNcMD_E?purpose=inline)
+
+[Lions Gala Night](https://images.openai.com/static-rsc-4/OXRT5G6w3fFt1DAprkCYp4hZ0ozGYG9FJyQPjEnMg5HfnSYC8lNjvvNl1xSr5vbn8VfAYmY7hfW-2r81kjnbcLcOM7kuf9OFGMcP5B1kRd9rxVU0IEwaqP0UgaHLdfq6mLmx66wKpOvWD-quPVpMJanY71p7D4D8a_5U6BymDlI?purpose=inline)
+
+16
+
+Entregar uma plataforma SaaS chamada INVITTA STUDIO que permita:
+
+- Criar convites digitais profissionais.
+- Criar experiências cinematográficas.
+- Personalizar cada detalhe.
+- Criar páginas verticais com scroll bidireccional.
+- Utilizar modelos prontos.
+- Criar modelos personalizados.
+- Publicar convites com links exclusivos.
+- Gerir convidados e confirmações.
+- Criar ingressos digitais com QR Code.
+- Monetizar através de subscrições.
+- Administrar todos os recursos da plataforma.
+- Funcionar com infraestrutura Cloudflare.
+
+**OBJECTIVO PRINCIPAL:** transformar a INVITTA STUDIO numa referência de criação de convites digitais interactivos, oferecendo uma experiência visual que surpreenda tanto quem cria como quem recebe o convite.
+
+## **Minha recomendação técnica antes de começar**
+
+Há três decisões que considero especialmente importantes:
+
+1. **Não construir o editor como um simples formulário.** Deve ser um verdadeiro editor visual com pré-visualização em tempo real, semelhante a um construtor de páginas.
+2. **Separar o motor de animações do editor.** Isso permitirá acrescentar novos efeitos sem reconstruir a aplicação.
+3. **Tratar cada convite como uma página independente.** Assim, poderá ser partilhado, actualizado e visualizado sem obrigar o convidado a entrar na plataforma.
+
+A combinação de Cloudflare D1 + R2 + Workers é uma boa base para este produto, desde que a arquitectura respeite os limites e as características de cada serviço.
+
+**Resultado que devemos procurar: não criar apenas um gerador de convites, mas uma plataforma de experiências digitais para momentos especiais.**
