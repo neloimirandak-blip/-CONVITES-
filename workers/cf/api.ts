@@ -219,6 +219,23 @@ export async function handleApiRequest(request: Request, env: Env): Promise<Resp
   const m = request.method;
   const ip = request.headers.get('cf-connecting-ip') || request.headers.get('x-forwarded-for');
 
+  if (p === '/api/health' && m === 'GET') {
+    const tableRow = await env.DB.prepare(
+      `SELECT COUNT(*) AS tables FROM sqlite_master
+       WHERE type = 'table' AND name NOT LIKE '_cf_%' AND name NOT LIKE 'd1_%' AND name NOT LIKE 'sqlite_%'`,
+    ).first<{ tables: number }>();
+    const tplRow = await env.DB.prepare(`SELECT COUNT(*) AS templates FROM invitation_templates WHERE is_personal = 0`).first<{
+      templates: number;
+    }>();
+    return json({
+      ok: true,
+      database: 'connected',
+      engine: 'cloudflare-d1',
+      tables: Number(tableRow?.tables || 0),
+      templates: Number(tplRow?.templates || 0),
+    });
+  }
+
   // ========================
   // AUTHENTICATION & ACCOUNT
   // ========================

@@ -4,6 +4,7 @@
  */
 
 import { authenticateRequest, handleApiRequest } from './cf/api.ts';
+import { ensureD1Ready } from './cf/bootstrap.ts';
 import { base64ToBytes, escapeHtml, sanitizeSlug } from './cf/security.ts';
 import type { Env } from './cf/types.ts';
 
@@ -124,16 +125,19 @@ export default {
 
     try {
       if (url.pathname.startsWith('/api/')) {
+        await ensureD1Ready(env.DB);
         const res = await handleApiRequest(request, env);
         return withSecurityHeaders(res);
       }
 
       if (url.pathname.startsWith('/r2/')) {
+        await ensureD1Ready(env.DB);
         return await handleR2Request(request, env, url);
       }
 
       const inviteMatch = url.pathname.match(/^\/i\/([^/?#]+)$/);
       if (inviteMatch && request.method === 'GET') {
+        await ensureD1Ready(env.DB);
         return await handlePublicInvitationHtml(request, env, url, decodeURIComponent(inviteMatch[1]));
       }
 

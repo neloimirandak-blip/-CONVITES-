@@ -193,6 +193,26 @@ function requireAdmin(req: Request, res: Response, next: NextFunction): void {
 export function createApiRouter(): express.Router {
   const router = express.Router();
 
+  router.get('/health', (_req, res) => {
+    const db = getDb();
+    const tableRow = db
+      .prepare(
+        `SELECT COUNT(*) AS tables FROM sqlite_master
+         WHERE type = 'table' AND name NOT LIKE '_cf_%' AND name NOT LIKE 'd1_%' AND name NOT LIKE 'sqlite_%'`,
+      )
+      .get() as { tables: number } | undefined;
+    const tplRow = db
+      .prepare(`SELECT COUNT(*) AS templates FROM invitation_templates WHERE is_personal = 0`)
+      .get() as { templates: number } | undefined;
+    res.json({
+      ok: true,
+      database: 'connected',
+      engine: 'sqlite-d1-compatible',
+      tables: Number(tableRow?.tables || 0),
+      templates: Number(tplRow?.templates || 0),
+    });
+  });
+
   // ========================
   // AUTHENTICATION & ACCOUNT
   // ========================
