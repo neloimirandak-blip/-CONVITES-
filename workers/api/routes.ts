@@ -6,6 +6,7 @@ import path from 'path';
 import QRCode from 'qrcode';
 import { z } from 'zod';
 import { InvitationDocumentSchema } from '../../src/schemas/invitation.ts';
+import type { D1AuthDiagnostic } from '../cf/d1HttpAdapter.ts';
 import { getDb, kvCache, R2_BASE_DIR } from '../services/db.ts';
 import {
   clearSessionCookie,
@@ -190,7 +191,7 @@ function requireAdmin(req: Request, res: Response, next: NextFunction): void {
   next();
 }
 
-export function createApiRouter(): express.Router {
+export function createApiRouter(options?: { d1Diagnostic?: D1AuthDiagnostic | null }): express.Router {
   const router = express.Router();
 
   router.get('/health', (_req, res) => {
@@ -207,7 +208,15 @@ export function createApiRouter(): express.Router {
     res.json({
       ok: true,
       database: 'connected',
-      engine: 'sqlite-d1-compatible',
+      engine: 'local-sqlite-fallback',
+      cloudflareD1Configured: Boolean(options?.d1Diagnostic?.configured),
+      cloudflareD1Diagnostic: options?.d1Diagnostic || {
+        configured: false,
+        connected: false,
+        reason: 'CLOUDFLARE_API_TOKEN não configurado nos Secrets.',
+      },
+      targetAccountId: process.env.CLOUDFLARE_ACCOUNT_ID || '856ff4c0c5045878ab9ae44cd759f254',
+      targetDatabaseId: process.env.CLOUDFLARE_D1_DATABASE_ID || '4895a816-e9f9-447b-a9c5-a17bf17f3494',
       tables: Number(tableRow?.tables || 0),
       templates: Number(tplRow?.templates || 0),
     });

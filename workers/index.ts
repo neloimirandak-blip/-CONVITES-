@@ -21,7 +21,7 @@ function withSecurityHeaders(response: Response): Response {
   });
 }
 
-async function handleR2Request(request: Request, env: Env, url: URL): Promise<Response> {
+export async function handleR2Request(request: Request, env: Env, url: URL): Promise<Response> {
   if (request.method !== 'GET') {
     return new Response('Method Not Allowed', { status: 405 });
   }
