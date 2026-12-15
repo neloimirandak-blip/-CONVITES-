@@ -43,6 +43,7 @@ import {
   type SectionType,
 } from '../../schemas/invitation.ts';
 import { apiFetch } from '../../services/api.ts';
+import { useAuth } from '../authentication/AuthContext.tsx';
 import { InvitationRenderer } from '../invitation-renderer/InvitationRenderer.tsx';
 import { GuestSharePanel } from './GuestSharePanel.tsx';
 
@@ -79,6 +80,13 @@ const SECTION_LABELS: Record<SectionType, string> = {
 };
 
 export function VisualEditor({ projectId, onBack, onDuplicated }: VisualEditorProps) {
+  const { user } = useAuth();
+  const isPaidUser = Boolean(
+    user?.plan &&
+      (user.plan.remove_watermark ||
+        Number(user.plan.price_monthly || 0) > 0 ||
+        (user.plan.slug && user.plan.slug !== 'free')),
+  );
   const [doc, setDoc] = useState<InvitationDocument | null>(null);
   const [projectTitle, setProjectTitle] = useState('');
   const [slug, setSlug] = useState('');
@@ -115,6 +123,7 @@ export function VisualEditor({ projectId, onBack, onDuplicated }: VisualEditorPr
     apiFetch<{ project: Record<string, unknown> }>(`/api/projects/${projectId}`)
       .then((res) => {
         const parsed = JSON.parse(String(res.project.draft_json)) as InvitationDocument;
+        parsed.showWatermark = !isPaidUser;
         setDoc(parsed);
         setProjectTitle(String(res.project.title));
         setSlug(String(res.project.slug));
@@ -129,29 +138,30 @@ export function VisualEditor({ projectId, onBack, onDuplicated }: VisualEditorPr
     apiFetch<{ items: MediaRecord[] }>('/api/media')
       .then((res) => setMediaList(res.items || []))
       .catch(() => {});
-  }, [projectId]);
+  }, [projectId, isPaidUser]);
 
   const persistDoc = useCallback(
     async (nextDoc: InvitationDocument, nextTitle: string) => {
       setSaveState('saving');
       try {
+        const enforcedDoc = { ...nextDoc, showWatermark: !isPaidUser };
         await apiFetch(`/api/projects/${projectId}`, {
           method: 'PUT',
-          body: JSON.stringify({ title: nextTitle, document: nextDoc }),
+          body: JSON.stringify({ title: nextTitle, document: enforcedDoc }),
         });
         setSaveState('saved');
       } catch {
         setSaveState('error');
       }
     },
-    [projectId],
+    [projectId, isPaidUser],
   );
 
   const updateDoc = (updater: (prev: InvitationDocument) => InvitationDocument) => {
     if (!doc) return;
     setHistory((h) => [...h.slice(-24), doc]);
     setFuture([]);
-    const next = updater(doc);
+    const next = { ...updater(doc), showWatermark: !isPaidUser };
     setDoc(next);
     setSaveState('unsaved');
 
@@ -447,6 +457,8 @@ export function VisualEditor({ projectId, onBack, onDuplicated }: VisualEditorPr
                 : saveState === 'error'
                   ? 'Erro ao guardar'
                   : 'Guardado automaticamente'}
+            {' · '}
+            {isPaidUser ? 'Sem marca de água' : 'Com marca de água (Plano Gratuito)'}
           </span>
         </div>
 
@@ -909,7 +921,7 @@ export function VisualEditor({ projectId, onBack, onDuplicated }: VisualEditorPr
             }`}
           >
             <InvitationRenderer
-              doc={doc}
+              doc={{ ...doc, showWatermark: !isPaidUser }}
               slug={slug}
               isPreview={true}
               contained={true}

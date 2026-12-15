@@ -113,6 +113,14 @@ function loadUserWithPlan(userId: string) {
   };
 }
 
+function isPaidPlan(plan?: Record<string, unknown> | null): boolean {
+  if (!plan) return false;
+  if (Boolean(plan.remove_watermark)) return true;
+  if (Number(plan.price_monthly || 0) > 0) return true;
+  const slug = String(plan.slug || 'free').toLowerCase();
+  return slug !== 'free' && slug !== '';
+}
+
 function logActivity(userId: string | null, action: string, entityType: string, entityId: string | null, details: unknown = {}, ip?: string) {
   const db = getDb();
   db.prepare(
@@ -688,6 +696,12 @@ export function createApiRouter(options?: { d1Diagnostic?: D1AuthDiagnostic | nu
 
     db.prepare(`UPDATE invitations SET view_count = view_count + 1 WHERE id = ?`).run(inv.id);
 
+    const parsedDoc = JSON.parse(String(inv.published_json)) as Record<string, unknown>;
+    if (String(inv.user_id || '') !== 'user_showcase') {
+      const ownerProfile = loadUserWithPlan(String(inv.user_id));
+      parsedDoc.showWatermark = !isPaidPlan(ownerProfile?.plan as Record<string, unknown> | undefined);
+    }
+
     res.json({
       id: inv.id,
       slug: inv.slug,
@@ -698,7 +712,7 @@ export function createApiRouter(options?: { d1Diagnostic?: D1AuthDiagnostic | nu
       view_count: Number(inv.view_count) + 1,
       published_at: inv.published_at,
       guestPass,
-      document: JSON.parse(String(inv.published_json)),
+      document: parsedDoc,
     });
   });
 
@@ -879,7 +893,7 @@ export function createApiRouter(options?: { d1Diagnostic?: D1AuthDiagnostic | nu
 
     const db = getDb();
     const doc = parsed.data.document;
-    doc.showWatermark = !Boolean(profile?.plan?.remove_watermark);
+    doc.showWatermark = !isPaidPlan(profile?.plan as Record<string, unknown> | undefined);
 
     let baseSlug = sanitizeSlug(parsed.data.slug || parsed.data.title) || `convite-${Date.now()}`;
     const clash = db.prepare(`SELECT id FROM invitation_projects WHERE slug = ?`).get(baseSlug);
@@ -926,6 +940,14 @@ export function createApiRouter(options?: { d1Diagnostic?: D1AuthDiagnostic | nu
       res.status(404).json({ error: 'Projecto não encontrado.' });
       return;
     }
+    const profile = loadUserWithPlan(req.authUser!.id);
+    try {
+      const draftDoc = JSON.parse(String(project.draft_json)) as Record<string, unknown>;
+      draftDoc.showWatermark = !isPaidPlan(profile?.plan as Record<string, unknown> | undefined);
+      project.draft_json = JSON.stringify(draftDoc);
+    } catch {
+      // keep raw draft_json
+    }
     res.json({ project });
   });
 
@@ -968,7 +990,7 @@ export function createApiRouter(options?: { d1Diagnostic?: D1AuthDiagnostic | nu
 
     const profile = loadUserWithPlan(req.authUser!.id);
     const doc = parsed.data.document;
-    doc.showWatermark = !Boolean(profile?.plan?.remove_watermark);
+    doc.showWatermark = !isPaidPlan(profile?.plan as Record<string, unknown> | undefined);
 
     db.transaction(() => {
       db.prepare(
@@ -1099,7 +1121,7 @@ export function createApiRouter(options?: { d1Diagnostic?: D1AuthDiagnostic | nu
 
     const profile = loadUserWithPlan(req.authUser!.id);
     const doc = JSON.parse(String(proj.draft_json));
-    doc.showWatermark = !Boolean(profile?.plan?.remove_watermark);
+    doc.showWatermark = !isPaidPlan(profile?.plan as Record<string, unknown> | undefined);
     const serialized = JSON.stringify(doc);
 
     const ogTitle = parsed.data.ogTitle || String(proj.title);
@@ -1836,7 +1858,22 @@ export function createApiRouter(options?: { d1Diagnostic?: D1AuthDiagnostic | nu
       )
       .all(req.authUser!.id);
     const plans = db.prepare(`SELECT * FROM plans WHERE is_active = 1 ORDER BY sort_order ASC`).all();
-    res.json({ profile, payments, plans });
+    const settingsRows = db
+      .prepare(`SELECT setting_key, setting_value FROM system_settings WHERE setting_key IN ('payment_bank_iban', 'payment_multicaixa_entity')`)
+      .all() as Array<{ setting_key: string; setting_value: string }>;
+    const settingsMap: Record<string, string> = {};
+    for (const r of settingsRows) settingsMap[r.setting_key] = r.setting_value;
+    res.json({
+      profile,
+      payments,
+      plans,
+      offlinePayment: {
+        mode: 'Pagamento Offline',
+        iban: settingsMap.payment_bank_iban || '004000004414822210234',
+        accountHolder: 'NELOI A.M. CASSUADA',
+        express: settingsMap.payment_multicaixa_entity || '942644781',
+      },
+    });
   });
 
   router.post('/billing/payments', requireAuth, (req, res) => {

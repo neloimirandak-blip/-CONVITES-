@@ -5,7 +5,7 @@ import { EVENT_CATEGORIES, OPENING_CATALOG, formatKwanza } from '../schemas/invi
 import { apiFetch } from '../services/api.ts';
 
 interface LandingPageProps {
-  onEnterApp: () => void;
+  onEnterApp: (tab?: string, planId?: string) => void;
   onOpenPublicSlug: (slug: string) => void;
 }
 
@@ -14,6 +14,7 @@ export function LandingPage({ onEnterApp, onOpenPublicSlug }: LandingPageProps) 
   const [plans, setPlans] = useState<Array<Record<string, unknown>>>([]);
   const [showcaseTemplates, setShowcaseTemplates] = useState<Array<Record<string, unknown>>>([]);
   const [authModal, setAuthModal] = useState<'login' | 'register' | 'claim_admin' | null>(null);
+  const [pendingPlanId, setPendingPlanId] = useState<string | null>(null);
 
   // Auth form fields
   const [email, setEmail] = useState('');
@@ -50,7 +51,13 @@ export function LandingPage({ onEnterApp, onOpenPublicSlug }: LandingPageProps) 
         }
       }
       setAuthModal(null);
-      onEnterApp();
+      if (pendingPlanId) {
+        const chosen = pendingPlanId;
+        setPendingPlanId(null);
+        onEnterApp('billing', chosen);
+      } else {
+        onEnterApp();
+      }
     } catch (err) {
       setAuthError(err instanceof Error ? err.message : 'Erro de autenticação.');
     } finally {
@@ -86,7 +93,7 @@ export function LandingPage({ onEnterApp, onOpenPublicSlug }: LandingPageProps) 
             {user ? (
               <button
                 type="button"
-                onClick={onEnterApp}
+                onClick={() => onEnterApp()}
                 className="px-4 py-2 text-xs font-semibold text-white bg-[#111111] rounded-lg hover:bg-[#222222] transition-colors whitespace-nowrap shrink-0"
               >
                 Abrir Estúdio
@@ -94,7 +101,10 @@ export function LandingPage({ onEnterApp, onOpenPublicSlug }: LandingPageProps) 
             ) : (
               <button
                 type="button"
-                onClick={() => setAuthModal('login')}
+                onClick={() => {
+                  setPendingPlanId(null);
+                  setAuthModal('login');
+                }}
                 className="px-4 py-2 text-xs font-semibold text-white bg-[#111111] rounded-lg hover:bg-[#222222] transition-colors whitespace-nowrap shrink-0"
               >
                 Iniciar Sessão
@@ -377,6 +387,10 @@ export function LandingPage({ onEnterApp, onOpenPublicSlug }: LandingPageProps) 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
           {plans.map((pl) => {
             const features = JSON.parse(String(pl.features_json || '[]')) as string[];
+            const isPaid =
+              Boolean(pl.remove_watermark) ||
+              Number(pl.price_monthly || 0) > 0 ||
+              (String(pl.slug || '') !== 'free' && String(pl.slug || '') !== '');
             return (
               <div
                 key={String(pl.id)}
@@ -393,22 +407,74 @@ export function LandingPage({ onEnterApp, onOpenPublicSlug }: LandingPageProps) 
                     {formatKwanza(Number(pl.price_monthly || 0), String(pl.currency || 'AOA'))}
                     {Number(pl.price_monthly) > 0 && <span className="text-xs text-neutral-500 font-normal"> / mês</span>}
                   </p>
+                  <p className="text-[11px] font-medium mt-1.5 text-neutral-600">
+                    {isPaid
+                      ? 'Sem marca de água · Pagamento Offline'
+                      : 'Inclui marca de água INVITTA STUDIO'}
+                  </p>
                   <ul className="mt-5 space-y-2 text-xs text-neutral-600">
                     {features.map((f, idx) => (
                       <li key={idx}>· {f}</li>
                     ))}
                   </ul>
                 </div>
-                <button
-                  type="button"
-                  onClick={() => (user ? onEnterApp() : setAuthModal('register'))}
-                  className="w-full py-2.5 rounded-lg bg-[#111111] text-white text-xs font-semibold hover:bg-[#222222]"
-                >
-                  Começar com {String(pl.name)}
-                </button>
+                {isPaid ? (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      if (user) {
+                        onEnterApp('billing', String(pl.id));
+                      } else {
+                        setPendingPlanId(String(pl.id));
+                        setAuthModal('register');
+                      }
+                    }}
+                    className="w-full py-2.5 rounded-lg bg-[#111111] text-white text-xs font-semibold hover:bg-[#222222] transition-colors"
+                  >
+                    Assinar Plano
+                  </button>
+                ) : (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      if (user) {
+                        onEnterApp();
+                      } else {
+                        setPendingPlanId(null);
+                        setAuthModal('register');
+                      }
+                    }}
+                    className="w-full py-2.5 rounded-lg border border-neutral-300 bg-white text-[#111111] text-xs font-semibold hover:bg-neutral-50 transition-colors"
+                  >
+                    Começar Gratuitamente
+                  </button>
+                )}
               </div>
             );
           })}
+        </div>
+
+        <div className="bg-white border border-neutral-200 rounded-2xl p-6 flex flex-col md:flex-row md:items-center md:justify-between gap-4 text-xs">
+          <div className="space-y-1">
+            <p className="font-semibold text-[#111111]">Pagamento Offline em Kuanza Angolano (AOA / Kz)</p>
+            <p className="text-neutral-600">
+              Nos planos pagos, os convites são publicados totalmente sem marca de água. Envie o comprovativo no seu painel para activação.
+            </p>
+          </div>
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 shrink-0 font-mono-tabular">
+            <div>
+              <p className="text-[11px] text-neutral-500 font-sans">IBAN</p>
+              <p className="font-semibold text-[#111111]">004000004414822210234</p>
+            </div>
+            <div>
+              <p className="text-[11px] text-neutral-500 font-sans">Titular</p>
+              <p className="font-semibold text-[#111111]">NELOI A.M. CASSUADA</p>
+            </div>
+            <div>
+              <p className="text-[11px] text-neutral-500 font-sans">Multicaixa Express</p>
+              <p className="font-semibold text-[#111111]">942644781</p>
+            </div>
+          </div>
         </div>
       </section>
 

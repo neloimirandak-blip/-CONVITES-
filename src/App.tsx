@@ -7,36 +7,50 @@ import { PublicTicketPage } from './pages/PublicTicketPage.tsx';
 
 function AppRouter() {
   const { user, loading } = useAuth();
-  const [pathname, setPathname] = useState(() => window.location.pathname);
+  const [loc, setLoc] = useState(() => ({
+    pathname: window.location.pathname,
+    search: window.location.search,
+  }));
 
   useEffect(() => {
-    const onPop = () => setPathname(window.location.pathname);
+    const onPop = () =>
+      setLoc({ pathname: window.location.pathname, search: window.location.search });
     window.addEventListener('popstate', onPop);
     return () => window.removeEventListener('popstate', onPop);
   }, []);
 
   const navigate = (to: string) => {
-    if (to !== pathname) {
+    const [nextPath, nextQuery] = to.split('?');
+    const nextSearch = nextQuery ? `?${nextQuery}` : '';
+    if (nextPath !== loc.pathname || nextSearch !== loc.search) {
       window.history.pushState({}, '', to);
-      setPathname(to);
+      setLoc({ pathname: nextPath, search: nextSearch });
       window.scrollTo(0, 0);
     }
   };
 
+  const enterApp = (tab?: string, planId?: string) => {
+    const params = new URLSearchParams();
+    if (tab) params.set('tab', tab);
+    if (planId) params.set('plan', planId);
+    const qs = params.toString();
+    navigate(qs ? `/app?${qs}` : '/app');
+  };
+
   // Independent Public Invitation Route: /i/:slug
-  if (pathname.startsWith('/i/')) {
-    const slug = pathname.slice(3).split('/')[0] || '';
+  if (loc.pathname.startsWith('/i/')) {
+    const slug = loc.pathname.slice(3).split('/')[0] || '';
     return <PublicInvitationPage slug={slug} />;
   }
 
   // Independent Public Ticket Pass Route: /t/:code
-  if (pathname.startsWith('/t/')) {
-    const code = pathname.slice(3).split('/')[0] || '';
+  if (loc.pathname.startsWith('/t/')) {
+    const code = loc.pathname.slice(3).split('/')[0] || '';
     return <PublicTicketPage code={code} />;
   }
 
   // Protected SaaS Workspace Route: /app or /admin
-  if (pathname.startsWith('/app') || pathname.startsWith('/admin')) {
+  if (loc.pathname.startsWith('/app') || loc.pathname.startsWith('/admin')) {
     if (loading) {
       return (
         <div className="min-h-screen flex items-center justify-center bg-[#FAFAFA] text-sm text-neutral-500">
@@ -45,13 +59,22 @@ function AppRouter() {
       );
     }
     if (!user) {
-      return <LandingPage onEnterApp={() => navigate('/app')} onOpenPublicSlug={(s) => navigate(`/i/${s}`)} />;
+      return <LandingPage onEnterApp={enterApp} onOpenPublicSlug={(s) => navigate(`/i/${s}`)} />;
     }
-    return <UserDashboard onNavigateHome={() => navigate('/')} />;
+    const qs = new URLSearchParams(loc.search);
+    const tabParam = qs.get('tab');
+    const planParam = qs.get('plan') || undefined;
+    return (
+      <UserDashboard
+        onNavigateHome={() => navigate('/')}
+        initialSection={tabParam === 'billing' ? 'billing' : undefined}
+        initialPlanId={planParam}
+      />
+    );
   }
 
   // Default Landing Page
-  return <LandingPage onEnterApp={() => navigate('/app')} onOpenPublicSlug={(s) => navigate(`/i/${s}`)} />;
+  return <LandingPage onEnterApp={enterApp} onOpenPublicSlug={(s) => navigate(`/i/${s}`)} />;
 }
 
 export default function App() {

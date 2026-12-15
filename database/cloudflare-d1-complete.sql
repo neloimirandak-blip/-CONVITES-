@@ -504,8 +504,8 @@ INSERT OR IGNORE INTO system_settings (setting_key, setting_value, updated_by, u
 INSERT OR IGNORE INTO system_settings (setting_key, setting_value, updated_by, updated_at) VALUES ('storage_retention_days', '365', NULL, '2026-12-15 13:25:41');
 INSERT OR IGNORE INTO system_settings (setting_key, setting_value, updated_by, updated_at) VALUES ('terms_text', 'Os convites publicados pertencem aos respectivos autores. É proibida a utilização abusiva ou envio de spam.', NULL, '2026-12-15 13:25:41');
 INSERT OR IGNORE INTO system_settings (setting_key, setting_value, updated_by, updated_at) VALUES ('privacy_text', 'Os dados de convidados e confirmações de presença são protegidos e podem ser exportados ou eliminados a qualquer momento pelo titular da conta.', NULL, '2026-12-15 13:25:41');
-INSERT OR IGNORE INTO system_settings (setting_key, setting_value, updated_by, updated_at) VALUES ('payment_bank_iban', 'AO06 0040 0000 4567 8912 345 67 · Banco Invitta Angola', NULL, '2026-12-15 13:25:41');
-INSERT OR IGNORE INTO system_settings (setting_key, setting_value, updated_by, updated_at) VALUES ('payment_multicaixa_entity', 'Entidade 10542 · Multicaixa Express (Referência gerada automaticamente após pedido)', NULL, '2026-12-15 13:25:41');
+INSERT OR IGNORE INTO system_settings (setting_key, setting_value, updated_by, updated_at) VALUES ('payment_bank_iban', '004000004414822210234 · Titular: NELOI A.M. CASSUADA', NULL, '2026-12-15 13:25:41');
+INSERT OR IGNORE INTO system_settings (setting_key, setting_value, updated_by, updated_at) VALUES ('payment_multicaixa_entity', '942644781 · Titular: NELOI A.M. CASSUADA (Multicaixa Express)', NULL, '2026-12-15 13:25:41');
 
 -- Seed users (1 rows)
 INSERT OR IGNORE INTO users (id, email, password_hash, password_salt, role_id, status, email_verified, verification_token, reset_token, reset_token_expires_at, failed_login_attempts, locked_until, last_login_at, created_at, updated_at) VALUES ('user_showcase', 'galeria@invittastudio.internal', 'locked', 'locked', 'role_client', 'active', 1, NULL, NULL, NULL, 0, NULL, NULL, '2026-12-15 13:25:41', '2026-12-15 13:25:41');

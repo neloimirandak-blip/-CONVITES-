@@ -34,6 +34,7 @@ import {
   type ScrollAnimationType,
 } from '../../schemas/invitation.ts';
 import { apiFetch } from '../../services/api.ts';
+import { useAuth } from '../authentication/AuthContext.tsx';
 import { InvitationRenderer } from '../invitation-renderer/InvitationRenderer.tsx';
 import { GuestSharePanel } from './GuestSharePanel.tsx';
 
@@ -113,6 +114,13 @@ function parsePaletteMeta(tpl: TemplateItem): {
 }
 
 export function SmartWizard({ initialTemplateId, onCreated, onCancel }: SmartWizardProps) {
+  const { user } = useAuth();
+  const isPaidUser = Boolean(
+    user?.plan &&
+      (user.plan.remove_watermark ||
+        Number(user.plan.price_monthly || 0) > 0 ||
+        (user.plan.slug && user.plan.slug !== 'free')),
+  );
   const [step, setStep] = useState(1);
   const [templates, setTemplates] = useState<TemplateItem[]>([]);
   const [selectedCategory, setSelectedCategory] = useState<string>('casamentos');
@@ -301,6 +309,7 @@ export function SmartWizard({ initialTemplateId, onCreated, onCancel }: SmartWiz
       }
       return next;
     });
+    doc.showWatermark = !isPaidUser;
     return doc;
   };
 
@@ -308,7 +317,7 @@ export function SmartWizard({ initialTemplateId, onCreated, onCancel }: SmartWiz
     if (step === 7) {
       setPreviewDoc(buildCurrentDoc());
     }
-  }, [step, title, formDetails, selectedCategory, selectedOpening, themeId, scrollAnim, ambientEffect, animSpeed, heroPhotoUrl, photoStyle, galleryUrls, programItems, customMessage]);
+  }, [step, title, formDetails, selectedCategory, selectedOpening, themeId, scrollAnim, ambientEffect, animSpeed, heroPhotoUrl, photoStyle, galleryUrls, programItems, customMessage, isPaidUser]);
 
   const handleFinish = async (openEditor: boolean) => {
     setError(null);

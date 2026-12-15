@@ -809,8 +809,8 @@ export function seedDatabase(db: Database.Database): void {
     storage_retention_days: '365',
     terms_text: 'Os convites publicados pertencem aos respectivos autores. É proibida a utilização abusiva ou envio de spam.',
     privacy_text: 'Os dados de convidados e confirmações de presença são protegidos e podem ser exportados ou eliminados a qualquer momento pelo titular da conta.',
-    payment_bank_iban: 'AO06 0040 0000 4567 8912 345 67 · Banco Invitta Angola',
-    payment_multicaixa_entity: 'Entidade 10542 · Multicaixa Express (Referência gerada automaticamente após pedido)',
+    payment_bank_iban: '004000004414822210234 · Titular: NELOI A.M. CASSUADA',
+    payment_multicaixa_entity: '942644781 · Titular: NELOI A.M. CASSUADA (Multicaixa Express)',
   };
 
   for (const [k, v] of Object.entries(defaultSettings)) {
@@ -818,12 +818,12 @@ export function seedDatabase(db: Database.Database): void {
   }
 
   db.prepare(`UPDATE system_settings SET setting_value = 'AOA' WHERE setting_key = 'currency' AND setting_value = 'EUR'`).run();
-  db.prepare(`UPDATE system_settings SET setting_value = ? WHERE setting_key = 'payment_bank_iban' AND setting_value LIKE 'PT50%'`).run(
-    defaultSettings.payment_bank_iban
-  );
-  db.prepare(`UPDATE system_settings SET setting_value = ? WHERE setting_key = 'payment_multicaixa_entity' AND setting_value NOT LIKE '%Multicaixa Express%'`).run(
-    defaultSettings.payment_multicaixa_entity
-  );
+  db.prepare(
+    `UPDATE system_settings SET setting_value = ? WHERE setting_key = 'payment_bank_iban' AND (setting_value LIKE 'PT50%' OR setting_value LIKE '%Banco Invitta%' OR setting_value LIKE 'AO06 0040 0000 4567%')`,
+  ).run(defaultSettings.payment_bank_iban);
+  db.prepare(
+    `UPDATE system_settings SET setting_value = ? WHERE setting_key = 'payment_multicaixa_entity' AND (setting_value NOT LIKE '%Multicaixa Express%' OR setting_value LIKE '%10542%')`,
+  ).run(defaultSettings.payment_multicaixa_entity);
   db.prepare(`UPDATE system_settings SET setting_value = 'INVITTA STUDIO' WHERE setting_key = 'watermark_text' AND setting_value = 'Criado com INVITTA STUDIO'`).run();
   db.prepare(`UPDATE system_settings SET setting_value = '+244923456789' WHERE setting_key = 'whatsapp_contact' AND setting_value = '+351912345678'`).run();
 

@@ -94,12 +94,14 @@ async function bootstrapD1(db: D1Database): Promise<void> {
       `SELECT
         (SELECT COUNT(*) FROM plans WHERE currency = 'EUR' OR name = 'Pro / Business') AS old_plans,
         (SELECT COUNT(*) FROM system_settings WHERE setting_key = 'currency' AND setting_value = 'EUR') AS old_currency,
+        (SELECT COUNT(*) FROM system_settings WHERE setting_key IN ('payment_bank_iban', 'payment_multicaixa_entity') AND (setting_value LIKE '%Banco Invitta%' OR setting_value LIKE '%10542%' OR setting_value LIKE 'PT50%' OR setting_value LIKE 'AO06 0040 0000 4567%')) AS old_payment_settings,
         (SELECT COUNT(*) FROM invitation_templates WHERE is_personal = 0 AND schema_json LIKE '%Galeria Visual%') AS old_templates,
         (SELECT COUNT(*) FROM invitations WHERE id = 'inv_demo_ana_miguel' AND published_json LIKE '%Galeria Visual%') AS old_demos`,
     )
     .first<{
       old_plans: number;
       old_currency: number;
+      old_payment_settings: number;
       old_templates: number;
       old_demos: number;
     }>();
@@ -108,6 +110,7 @@ async function bootstrapD1(db: D1Database): Promise<void> {
     outdated &&
     (Number(outdated.old_plans) > 0 ||
       Number(outdated.old_currency) > 0 ||
+      Number(outdated.old_payment_settings) > 0 ||
       Number(outdated.old_templates) > 0 ||
       Number(outdated.old_demos) > 0)
   ) {

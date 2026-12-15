@@ -129,6 +129,14 @@ async function loadUserWithPlan(env: Env, userId: string) {
   };
 }
 
+function isPaidPlan(plan?: Record<string, unknown> | null): boolean {
+  if (!plan) return false;
+  if (Boolean(plan.remove_watermark)) return true;
+  if (Number(plan.price_monthly || 0) > 0) return true;
+  const slug = String(plan.slug || 'free').toLowerCase();
+  return slug !== 'free' && slug !== '';
+}
+
 async function logActivity(
   env: Env,
   userId: string | null,
@@ -595,6 +603,12 @@ export async function handleApiRequest(request: Request, env: Env): Promise<Resp
 
     await env.DB.prepare(`UPDATE invitations SET view_count = view_count + 1 WHERE id = ?`).bind(inv.id).run();
 
+    const parsedDoc = JSON.parse(String(inv.published_json)) as Record<string, unknown>;
+    if (String(inv.user_id || '') !== 'user_showcase') {
+      const ownerProfile = await loadUserWithPlan(env, String(inv.user_id));
+      parsedDoc.showWatermark = !isPaidPlan(ownerProfile?.plan as Record<string, unknown> | undefined);
+    }
+
     return json({
       id: inv.id,
       slug: inv.slug,
@@ -605,7 +619,7 @@ export async function handleApiRequest(request: Request, env: Env): Promise<Resp
       view_count: Number(inv.view_count) + 1,
       published_at: inv.published_at,
       guestPass,
-      document: JSON.parse(String(inv.published_json)),
+      document: parsedDoc,
     });
   }
 
@@ -895,7 +909,7 @@ export async function handleApiRequest(request: Request, env: Env): Promise<Resp
     }
 
     const doc = parsed.data.document;
-    doc.showWatermark = !Boolean(profile?.plan?.remove_watermark);
+    doc.showWatermark = !isPaidPlan(profile?.plan as Record<string, unknown> | undefined);
 
     let baseSlug = sanitizeSlug(parsed.data.slug || parsed.data.title) || `convite-${Date.now()}`;
     const clash = await env.DB.prepare(`SELECT id FROM invitation_projects WHERE slug = ?`).bind(baseSlug).first();
@@ -946,8 +960,16 @@ export async function handleApiRequest(request: Request, env: Env): Promise<Resp
     if (!action && m === 'GET') {
       const project = await env.DB.prepare(`SELECT * FROM invitation_projects WHERE id = ? AND user_id = ?`)
         .bind(projectId, authUser.id)
-        .first();
+        .first<Record<string, unknown>>();
       if (!project) return json({ error: 'Projecto não encontrado.' }, 404);
+      const profile = await loadUserWithPlan(env, authUser.id);
+      try {
+        const draftDoc = JSON.parse(String(project.draft_json)) as Record<string, unknown>;
+        draftDoc.showWatermark = !isPaidPlan(profile?.plan as Record<string, unknown> | undefined);
+        project.draft_json = JSON.stringify(draftDoc);
+      } catch {
+        // keep raw draft_json
+      }
       return json({ project });
     }
 
@@ -980,7 +1002,7 @@ export async function handleApiRequest(request: Request, env: Env): Promise<Resp
 
       const profile = await loadUserWithPlan(env, authUser.id);
       const doc = parsed.data.document;
-      doc.showWatermark = !Boolean(profile?.plan?.remove_watermark);
+      doc.showWatermark = !isPaidPlan(profile?.plan as Record<string, unknown> | undefined);
 
       await env.DB.batch([
         env.DB.prepare(
@@ -1100,7 +1122,7 @@ export async function handleApiRequest(request: Request, env: Env): Promise<Resp
 
       const profile = await loadUserWithPlan(env, authUser.id);
       const doc = JSON.parse(String(proj.draft_json));
-      doc.showWatermark = !Boolean(profile?.plan?.remove_watermark);
+      doc.showWatermark = !isPaidPlan(profile?.plan as Record<string, unknown> | undefined);
       const serialized = JSON.stringify(doc);
 
       const ogTitle = parsed.data.ogTitle || String(proj.title);
@@ -1752,7 +1774,7 @@ export async function handleApiRequest(request: Request, env: Env): Promise<Resp
   // ========================
 
   if (p === '/api/billing/summary' && m === 'GET') {
-    const [profile, payRes, planRes] = await Promise.all([
+    const [profile, payRes, planRes, settingsRes] = await Promise.all([
       loadUserWithPlan(env, authUser.id),
       env.DB.prepare(
         `SELECT p.*, pl.name AS plan_name,
@@ -1762,8 +1784,23 @@ export async function handleApiRequest(request: Request, env: Env): Promise<Resp
         .bind(authUser.id)
         .all(),
       env.DB.prepare(`SELECT * FROM plans WHERE is_active = 1 ORDER BY sort_order ASC`).all(),
+      env.DB.prepare(
+        `SELECT setting_key, setting_value FROM system_settings WHERE setting_key IN ('payment_bank_iban', 'payment_multicaixa_entity')`,
+      ).all<{ setting_key: string; setting_value: string }>(),
     ]);
-    return json({ profile, payments: payRes.results, plans: planRes.results });
+    const settingsMap: Record<string, string> = {};
+    for (const r of settingsRes.results) settingsMap[r.setting_key] = r.setting_value;
+    return json({
+      profile,
+      payments: payRes.results,
+      plans: planRes.results,
+      offlinePayment: {
+        mode: 'Pagamento Offline',
+        iban: settingsMap.payment_bank_iban || '004000004414822210234',
+        accountHolder: 'NELOI A.M. CASSUADA',
+        express: settingsMap.payment_multicaixa_entity || '942644781',
+      },
+    });
   }
 
   if (p === '/api/billing/payments' && m === 'POST') {

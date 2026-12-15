@@ -1,7 +1,9 @@
 import {
   BarChart3,
+  Building2,
   Check,
   CheckCircle2,
+  Copy,
   CreditCard,
   Download,
   FolderOpen,
@@ -17,6 +19,8 @@ import {
   Share2,
   Shield,
   ShieldCheck,
+  Smartphone,
+  Sparkles,
   Ticket,
   Trash2,
   Upload,
@@ -56,9 +60,15 @@ type NavSection =
   | 'settings'
   | 'admin';
 
-export function UserDashboard({ onNavigateHome }: { onNavigateHome: () => void }) {
+interface UserDashboardProps {
+  onNavigateHome: () => void;
+  initialSection?: NavSection;
+  initialPlanId?: string;
+}
+
+export function UserDashboard({ onNavigateHome, initialSection, initialPlanId }: UserDashboardProps) {
   const { user, logout, refreshUser } = useAuth();
-  const [section, setSection] = useState<NavSection>('overview');
+  const [section, setSection] = useState<NavSection>(initialSection || 'overview');
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [editingProjectId, setEditingProjectId] = useState<string | null>(null);
   const [wizardTemplateId, setWizardTemplateId] = useState<string | null>(null);
@@ -75,6 +85,12 @@ export function UserDashboard({ onNavigateHome }: { onNavigateHome: () => void }
   const [billing, setBilling] = useState<{
     plans: Array<Record<string, unknown>>;
     payments: Array<Record<string, unknown>>;
+    offlinePayment?: {
+      mode: string;
+      iban: string;
+      accountHolder: string;
+      express: string;
+    };
   } | null>(null);
 
   // Forms & QR Security Modals
@@ -97,8 +113,13 @@ export function UserDashboard({ onNavigateHome }: { onNavigateHome: () => void }
     shareUrl?: string;
   } | null>(null);
 
-  // Billing payment form
-  const [payMethod, setPayMethod] = useState<'bank_transfer' | 'multicaixa_express' | 'card'>('bank_transfer');
+  // Billing offline checkout state
+  const [payMethod, setPayMethod] = useState<'bank_transfer' | 'multicaixa_express'>('bank_transfer');
+  const [checkoutPlan, setCheckoutPlan] = useState<Record<string, unknown> | null>(null);
+  const [checkoutNotes, setCheckoutNotes] = useState('');
+  const [checkoutFile, setCheckoutFile] = useState<File | null>(null);
+  const [checkoutBusy, setCheckoutBusy] = useState(false);
+  const [handledInitialPlan, setHandledInitialPlan] = useState<string | null>(null);
   const [toast, setToast] = useState<string | null>(null);
 
   // Profile / password forms
@@ -155,7 +176,16 @@ export function UserDashboard({ onNavigateHome }: { onNavigateHome: () => void }
         const res = await apiFetch<{ responses: Array<Record<string, unknown>> }>('/api/rsvp');
         setRsvps(res.responses || []);
       } else if (sec === 'billing') {
-        const res = await apiFetch<{ plans: Array<Record<string, unknown>>; payments: Array<Record<string, unknown>> }>('/api/billing/summary');
+        const res = await apiFetch<{
+          plans: Array<Record<string, unknown>>;
+          payments: Array<Record<string, unknown>>;
+          offlinePayment?: {
+            mode: string;
+            iban: string;
+            accountHolder: string;
+            express: string;
+          };
+        }>('/api/billing/summary');
         setBilling(res);
       }
     } catch {
@@ -164,10 +194,33 @@ export function UserDashboard({ onNavigateHome }: { onNavigateHome: () => void }
   }, [guestProjectId]);
 
   useEffect(() => {
+    if (initialSection) {
+      setSection(initialSection);
+    }
+  }, [initialSection]);
+
+  useEffect(() => {
+    if (initialPlanId && billing?.plans && handledInitialPlan !== initialPlanId) {
+      const target = billing.plans.find((pl) => String(pl.id) === initialPlanId);
+      if (target && String(target.slug) !== user?.plan?.slug && Number(target.price_monthly || 0) > 0) {
+        setCheckoutPlan(target);
+      }
+      setHandledInitialPlan(initialPlanId);
+    }
+  }, [initialPlanId, billing, handledInitialPlan, user?.plan?.slug]);
+
+  useEffect(() => {
     if (!editingProjectId) {
       loadSectionData(section);
     }
   }, [section, editingProjectId, loadSectionData]);
+
+  const isPaidAccount = Boolean(
+    user?.plan &&
+      (user.plan.remove_watermark ||
+        Number(user.plan.price_monthly || 0) > 0 ||
+        (user.plan.slug && user.plan.slug !== 'free')),
+  );
 
   const isAdmin = user?.roleSlug === 'super_admin' || user?.roleSlug === 'admin';
 
@@ -299,6 +352,20 @@ export function UserDashboard({ onNavigateHome }: { onNavigateHome: () => void }
             </div>
           </div>
 
+          {!isPaidAccount && (
+            <button
+              type="button"
+              onClick={() => {
+                setSection('billing');
+                setMobileMenuOpen(false);
+              }}
+              className="w-full flex items-center justify-center gap-2 px-3 py-2 rounded-lg bg-[#111111] text-white hover:bg-[#222222] font-semibold"
+            >
+              <Sparkles className="w-3.5 h-3.5 text-[#C6A769]" />
+              <span>Assinar Plano</span>
+            </button>
+          )}
+
           <button
             type="button"
             onClick={async () => {
@@ -343,6 +410,27 @@ export function UserDashboard({ onNavigateHome }: { onNavigateHome: () => void }
                 <span>Criar Convite</span>
               </button>
             </div>
+
+            {!isPaidAccount && (
+              <div className="bg-white border border-[#C6A769]/60 rounded-2xl p-5 flex flex-wrap items-center justify-between gap-4">
+                <div className="space-y-1">
+                  <p className="text-sm font-semibold text-[#111111]">
+                    Plano Gratuito · Os convites incluem marca de água INVITTA STUDIO
+                  </p>
+                  <p className="text-xs text-neutral-600">
+                    Assine um plano pago via Pagamento Offline (Transferência IBAN ou Multicaixa Express) para remover a marca de água imediatamente de todos os seus convites.
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setSection('billing')}
+                  className="inline-flex items-center gap-2 px-4 py-2.5 rounded-lg bg-[#111111] text-white text-xs font-semibold hover:bg-[#222222]"
+                >
+                  <Sparkles className="w-3.5 h-3.5 text-[#C6A769]" />
+                  <span>Assinar Plano</span>
+                </button>
+              </div>
+            )}
 
             <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
               {[
@@ -1052,19 +1140,109 @@ export function UserDashboard({ onNavigateHome }: { onNavigateHome: () => void }
         {/* BILLING & SUBSCRIPTIONS */}
         {section === 'billing' && billing && (
           <div className="space-y-8">
-            <div>
-              <h2 className="font-display text-3xl font-semibold text-[#111111]">Subscrição e Pagamentos</h2>
-              <p className="text-sm text-neutral-600 mt-1">
-                Plano actual: <strong className="text-[#111111]">{user?.plan?.name}</strong>
+            <div className="flex flex-wrap items-center justify-between gap-4">
+              <div>
+                <h2 className="font-display text-3xl font-semibold text-[#111111]">Subscrição e Pagamentos</h2>
+                <p className="text-sm text-neutral-600 mt-1">
+                  Plano actual: <strong className="text-[#111111]">{user?.plan?.name}</strong>
+                  {' · '}
+                  {isPaidAccount ? 'Convites publicados sem marca de água' : 'Inclui marca de água INVITTA STUDIO'}
+                </p>
+              </div>
+            </div>
+
+            {/* Dados de Pagamento Offline */}
+            <div className="bg-white border border-[#C6A769]/60 rounded-2xl p-6 space-y-4">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[#8E6F36]">
+                    Modalidade: Pagamento Offline
+                  </p>
+                  <h3 className="font-display text-2xl font-semibold text-[#111111] mt-0.5">
+                    Dados Bancários e Multicaixa Express
+                  </h3>
+                </div>
+                <span className="text-xs text-neutral-600">Moeda oficial: Kuanza Angolano (AOA / Kz)</span>
+              </div>
+
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs">
+                <div className="p-4 rounded-xl bg-[#FAF9F6] border border-neutral-200 flex items-center justify-between gap-3">
+                  <div className="min-w-0">
+                    <p className="text-neutral-500 flex items-center gap-1.5">
+                      <Building2 className="w-3.5 h-3.5 text-[#8E6F36]" />
+                      <span>IBAN</span>
+                    </p>
+                    <p className="font-mono-tabular font-semibold text-sm text-[#111111] mt-1 break-all">
+                      004000004414822210234
+                    </p>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      navigator.clipboard?.writeText('004000004414822210234');
+                      flash('IBAN copiado.');
+                    }}
+                    className="p-2 rounded-lg border border-neutral-300 bg-white hover:bg-neutral-50 shrink-0"
+                    title="Copiar IBAN"
+                  >
+                    <Copy className="w-3.5 h-3.5" />
+                  </button>
+                </div>
+
+                <div className="p-4 rounded-xl bg-[#FAF9F6] border border-neutral-200 flex items-center justify-between gap-3">
+                  <div className="min-w-0">
+                    <p className="text-neutral-500">Titular da Conta</p>
+                    <p className="font-semibold text-sm text-[#111111] mt-1">
+                      {billing.offlinePayment?.accountHolder || 'NELOI A.M. CASSUADA'}
+                    </p>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      navigator.clipboard?.writeText(billing.offlinePayment?.accountHolder || 'NELOI A.M. CASSUADA');
+                      flash('Nome do titular copiado.');
+                    }}
+                    className="p-2 rounded-lg border border-neutral-300 bg-white hover:bg-neutral-50 shrink-0"
+                    title="Copiar titular"
+                  >
+                    <Copy className="w-3.5 h-3.5" />
+                  </button>
+                </div>
+
+                <div className="p-4 rounded-xl bg-[#FAF9F6] border border-neutral-200 flex items-center justify-between gap-3">
+                  <div className="min-w-0">
+                    <p className="text-neutral-500 flex items-center gap-1.5">
+                      <Smartphone className="w-3.5 h-3.5 text-[#8E6F36]" />
+                      <span>Multicaixa Express</span>
+                    </p>
+                    <p className="font-mono-tabular font-semibold text-sm text-[#111111] mt-1">
+                      942644781
+                    </p>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      navigator.clipboard?.writeText('942644781');
+                      flash('Número Express copiado.');
+                    }}
+                    className="p-2 rounded-lg border border-neutral-300 bg-white hover:bg-neutral-50 shrink-0"
+                    title="Copiar Express"
+                  >
+                    <Copy className="w-3.5 h-3.5" />
+                  </button>
+                </div>
+              </div>
+
+              <p className="text-xs text-neutral-600">
+                Escolha um plano abaixo e clique em <strong>Assinar Plano</strong>. Após efectuar o Pagamento Offline via Transferência Bancária ou Multicaixa Express, envie o comprovativo para activar o plano sem marca de água.
               </p>
             </div>
 
             <div className="flex flex-wrap items-center gap-3 text-xs">
-              <span className="font-medium text-neutral-700">Método de Pagamento:</span>
+              <span className="font-medium text-neutral-700">Forma de Pagamento Offline:</span>
               {[
-                ['bank_transfer', 'Transferência Bancária'],
+                ['bank_transfer', 'Transferência Bancária (IBAN)'],
                 ['multicaixa_express', 'Multicaixa Express'],
-                ['card', 'Cartão Bancário'],
               ].map(([m, label]) => (
                 <button
                   key={m}
@@ -1082,6 +1260,10 @@ export function UserDashboard({ onNavigateHome }: { onNavigateHome: () => void }
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
               {billing.plans.map((pl) => {
                 const isCurrent = pl.slug === user?.plan?.slug;
+                const isPaid =
+                  Boolean(pl.remove_watermark) ||
+                  Number(pl.price_monthly || 0) > 0 ||
+                  (String(pl.slug || '') !== 'free' && String(pl.slug || '') !== '');
                 const features = JSON.parse(String(pl.features_json || '[]')) as string[];
                 return (
                   <div
@@ -1099,6 +1281,11 @@ export function UserDashboard({ onNavigateHome }: { onNavigateHome: () => void }
                         {formatKwanza(Number(pl.price_monthly || 0), String(pl.currency || 'AOA'))}
                         {Number(pl.price_monthly) > 0 && <span className="text-xs text-neutral-500 font-normal"> / mês</span>}
                       </p>
+                      <p className="text-[11px] font-medium mt-1.5 text-neutral-600">
+                        {isPaid
+                          ? 'Sem marca de água · Pagamento Offline'
+                          : 'Com marca de água INVITTA STUDIO'}
+                      </p>
                       <ul className="mt-4 space-y-2 text-xs text-neutral-600">
                         {features.map((f, i) => (
                           <li key={i}>· {f}</li>
@@ -1110,26 +1297,22 @@ export function UserDashboard({ onNavigateHome }: { onNavigateHome: () => void }
                       <div className="py-2.5 text-center rounded-lg bg-neutral-100 text-xs font-semibold text-neutral-700">
                         Plano Activo
                       </div>
-                    ) : (
+                    ) : isPaid ? (
                       <button
                         type="button"
-                        onClick={async () => {
-                          const idem = `pay_${user?.id}_${pl.id}_${Date.now()}`;
-                          await apiFetch('/api/billing/payments', {
-                            method: 'POST',
-                            body: JSON.stringify({
-                              planId: pl.id,
-                              method: payMethod,
-                              idempotencyKey: idem,
-                            }),
-                          });
-                          flash('Pedido de pagamento criado. Envie o comprovativo abaixo para activação.');
-                          loadSectionData('billing');
+                        onClick={() => {
+                          setCheckoutNotes('');
+                          setCheckoutFile(null);
+                          setCheckoutPlan(pl);
                         }}
                         className="w-full py-2.5 rounded-lg bg-[#111111] text-white text-xs font-semibold hover:bg-[#222222]"
                       >
-                        Solicitar Upgrade
+                        Assinar Plano
                       </button>
+                    ) : (
+                      <div className="py-2.5 text-center rounded-lg border border-neutral-200 text-xs font-medium text-neutral-500">
+                        Plano Base Gratuito
+                      </div>
                     )}
                   </div>
                 );
@@ -1401,6 +1584,192 @@ export function UserDashboard({ onNavigateHome }: { onNavigateHome: () => void }
             >
               Fechar
             </button>
+          </div>
+        </div>
+      )}
+
+      {/* Offline Plan Subscription Checkout Modal */}
+      {checkoutPlan && (
+        <div
+          className="fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-4"
+          onClick={() => !checkoutBusy && setCheckoutPlan(null)}
+        >
+          <div
+            className="bg-white rounded-2xl max-w-lg w-full p-6 space-y-5 border border-neutral-200 shadow-2xl max-h-[92vh] overflow-y-auto"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-start justify-between gap-3">
+              <div>
+                <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[#8E6F36]">
+                  Pagamento Offline
+                </p>
+                <h3 className="font-display text-2xl font-semibold text-[#111111] mt-0.5">
+                  Assinar Plano {String(checkoutPlan.name)}
+                </h3>
+                <p className="font-mono-tabular text-lg font-semibold text-[#111111] mt-1">
+                  {formatKwanza(Number(checkoutPlan.price_monthly || 0), String(checkoutPlan.currency || 'AOA'))}
+                  <span className="text-xs font-normal text-neutral-500"> / mês · Sem marca de água</span>
+                </p>
+              </div>
+              <button
+                type="button"
+                disabled={checkoutBusy}
+                onClick={() => setCheckoutPlan(null)}
+                className="p-2 rounded-lg border border-neutral-200 hover:bg-neutral-50"
+                aria-label="Fechar"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            <div className="p-4 rounded-xl bg-[#FAF9F6] border border-[#C6A769]/50 space-y-2.5 text-xs">
+              <p className="font-semibold text-[#111111]">Dados para Pagamento Offline</p>
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-neutral-600">IBAN:</span>
+                <div className="flex items-center gap-2 font-mono-tabular font-semibold text-[#111111]">
+                  <span>004000004414822210234</span>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      navigator.clipboard?.writeText('004000004414822210234');
+                      flash('IBAN copiado.');
+                    }}
+                    className="p-1 rounded border border-neutral-300 bg-white hover:bg-neutral-50"
+                  >
+                    <Copy className="w-3 h-3" />
+                  </button>
+                </div>
+              </div>
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-neutral-600">Titular:</span>
+                <span className="font-semibold text-[#111111]">
+                  {billing?.offlinePayment?.accountHolder || 'NELOI A.M. CASSUADA'}
+                </span>
+              </div>
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-neutral-600">Multicaixa Express:</span>
+                <div className="flex items-center gap-2 font-mono-tabular font-semibold text-[#111111]">
+                  <span>942644781</span>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      navigator.clipboard?.writeText('942644781');
+                      flash('Número Express copiado.');
+                    }}
+                    className="p-1 rounded border border-neutral-300 bg-white hover:bg-neutral-50"
+                  >
+                    <Copy className="w-3 h-3" />
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <div className="space-y-3 text-xs">
+              <div>
+                <p className="font-medium text-neutral-700 mb-1.5">Forma de Pagamento Offline</p>
+                <div className="grid grid-cols-2 gap-2">
+                  {[
+                    ['bank_transfer', 'Transferência (IBAN)'],
+                    ['multicaixa_express', 'Multicaixa Express'],
+                  ].map(([m, label]) => (
+                    <button
+                      key={m}
+                      type="button"
+                      onClick={() => setPayMethod(m as typeof payMethod)}
+                      className={`py-2 px-3 rounded-lg border font-medium ${
+                        payMethod === m ? 'bg-[#111111] text-white border-[#111111]' : 'bg-white border-neutral-300 text-neutral-700'
+                      }`}
+                    >
+                      {label}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              <div>
+                <label className="block font-medium text-neutral-700 mb-1">
+                  Referência ou Observação da Transferência (opcional)
+                </label>
+                <input
+                  type="text"
+                  value={checkoutNotes}
+                  onChange={(e) => setCheckoutNotes(e.target.value)}
+                  placeholder="Ex.: Transferência feita pelo Express em nome de..."
+                  className="w-full px-3 py-2 rounded-lg border border-neutral-300"
+                />
+              </div>
+
+              <div>
+                <label className="block font-medium text-neutral-700 mb-1">
+                  Anexar Comprovativo Agora (PDF, PNG ou JPG — opcional)
+                </label>
+                <label className="flex items-center justify-between gap-2 px-3 py-2.5 rounded-lg border border-dashed border-neutral-300 bg-neutral-50 hover:bg-neutral-100 cursor-pointer">
+                  <span className="truncate text-neutral-600">
+                    {checkoutFile ? checkoutFile.name : 'Seleccionar comprovativo do pagamento...'}
+                  </span>
+                  <Upload className="w-4 h-4 text-[#8E6F36] shrink-0" />
+                  <input
+                    type="file"
+                    className="hidden"
+                    accept=".pdf,.png,.jpg,.jpeg"
+                    onChange={(e) => setCheckoutFile(e.target.files?.[0] || null)}
+                  />
+                </label>
+              </div>
+            </div>
+
+            <div className="flex items-center justify-end gap-2 pt-2">
+              <button
+                type="button"
+                disabled={checkoutBusy}
+                onClick={() => setCheckoutPlan(null)}
+                className="px-4 py-2.5 rounded-lg border border-neutral-300 text-xs font-medium text-neutral-700"
+              >
+                Cancelar
+              </button>
+              <button
+                type="button"
+                disabled={checkoutBusy}
+                onClick={async () => {
+                  setCheckoutBusy(true);
+                  try {
+                    const idem = `pay_${user?.id}_${checkoutPlan.id}_${Date.now()}`;
+                    const created = await apiFetch<{ payment: { id: string } }>('/api/billing/payments', {
+                      method: 'POST',
+                      body: JSON.stringify({
+                        planId: checkoutPlan.id,
+                        method: payMethod,
+                        idempotencyKey: idem,
+                        notes: checkoutNotes.trim() || undefined,
+                      }),
+                    });
+                    if (checkoutFile && created.payment?.id) {
+                      const fd = new FormData();
+                      fd.append('file', checkoutFile);
+                      await apiFetch(`/api/billing/payments/${created.payment.id}/proof`, {
+                        method: 'POST',
+                        body: fd,
+                      });
+                      flash('Assinatura registada com comprovativo enviado para validação!');
+                    } else {
+                      flash('Pedido de assinatura registado. Envie o comprovativo no histórico para activar o plano.');
+                    }
+                    setCheckoutPlan(null);
+                    setCheckoutFile(null);
+                    setCheckoutNotes('');
+                    loadSectionData('billing');
+                    refreshUser();
+                  } catch (err) {
+                    flash(err instanceof Error ? err.message : 'Erro ao registar pedido.');
+                  } finally {
+                    setCheckoutBusy(false);
+                  }
+                }}
+                className="px-5 py-2.5 rounded-lg bg-[#111111] text-white text-xs font-semibold hover:bg-[#222222]"
+              >
+                {checkoutBusy ? 'A registar...' : 'Confirmar Pagamento Offline'}
+              </button>
+            </div>
           </div>
         </div>
       )}

@@ -9,6 +9,27 @@ export const R2_BASE_DIR = path.resolve(process.cwd(), 'storage', 'r2');
 
 let dbInstance: Database.Database | null = null;
 
+function openAndInitDb(): Database.Database {
+  const db = new Database(DB_PATH);
+  db.pragma('busy_timeout = 5000');
+  db.pragma('journal_mode = WAL');
+  db.pragma('synchronous = NORMAL');
+  db.pragma('foreign_keys = ON');
+
+  const migrationPath = path.resolve(process.cwd(), 'database', 'migrations', '0001_initial.sql');
+  const migrationSql = fs.readFileSync(migrationPath, 'utf-8');
+  db.exec(migrationSql);
+
+  // Ensure newer columns exist on pre-existing local SQLite databases
+  const guestCols = db.prepare(`PRAGMA table_info(guests)`).all() as Array<{ name: string }>;
+  if (!guestCols.some((c) => c.name === 'checked_in_at')) {
+    db.exec(`ALTER TABLE guests ADD COLUMN checked_in_at TEXT;`);
+  }
+
+  seedDatabase(db);
+  return db;
+}
+
 export function getDb(): Database.Database {
   if (dbInstance) return dbInstance;
 
@@ -30,24 +51,23 @@ export function getDb(): Database.Database {
     fs.mkdirSync(path.join(R2_BASE_DIR, prefix), { recursive: true });
   }
 
-  const db = new Database(DB_PATH);
-  db.pragma('journal_mode = WAL');
-  db.pragma('foreign_keys = ON');
-
-  const migrationPath = path.resolve(process.cwd(), 'database', 'migrations', '0001_initial.sql');
-  const migrationSql = fs.readFileSync(migrationPath, 'utf-8');
-  db.exec(migrationSql);
-
-  // Ensure newer columns exist on pre-existing local SQLite databases
-  const guestCols = db.prepare(`PRAGMA table_info(guests)`).all() as Array<{ name: string }>;
-  if (!guestCols.some((c) => c.name === 'checked_in_at')) {
-    db.exec(`ALTER TABLE guests ADD COLUMN checked_in_at TEXT;`);
+  try {
+    dbInstance = openAndInitDb();
+  } catch (err) {
+    const code = (err as { code?: string })?.code;
+    if (code === 'SQLITE_CORRUPT' || code === 'SQLITE_NOTADB') {
+      for (const suffix of ['', '-wal', '-shm']) {
+        const p = `${DB_PATH}${suffix}`;
+        if (fs.existsSync(p)) {
+          fs.rmSync(p, { force: true });
+        }
+      }
+      dbInstance = openAndInitDb();
+    } else {
+      throw err;
+    }
   }
-
-  seedDatabase(db);
-
-  dbInstance = db;
-  return db;
+  return dbInstance;
 }
 
 // In-memory KV-compatible TTL cache (mirrors Cloudflare KV behavior in local Node runtime)
