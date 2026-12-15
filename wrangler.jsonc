@@ -1,6 +1,7 @@
 {
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "invitta-studio",
+  "account_id": "856ff4c0c5045878ab9ae44cd759f254",
   "main": "workers/index.ts",
   "compatibility_date": "2025-12-01",
   "compatibility_flags": ["nodejs_compat"],
@@ -17,22 +18,15 @@
     {
       "binding": "DB",
       "database_name": "invitta-studio-db",
+      "database_id": "4895a816-e9f9-447b-a9c5-a17bf17f3494",
       "migrations_dir": "database/migrations"
-    }
-  ],
-  "r2_buckets": [
-    {
-      "binding": "MEDIA_BUCKET",
-      "bucket_name": "invitta-studio-media"
-    }
-  ],
-  "kv_namespaces": [
-    {
-      "binding": "CACHE_KV"
     }
   ],
   "vars": {
     "APP_NAME": "INVITTA STUDIO",
     "PRIMARY_DOMAIN": "invittastudio.com"
   }
+  // Opcional (adicione apenas depois de criar na Cloudflare Dashboard):
+  // "r2_buckets": [{ "binding": "MEDIA_BUCKET", "bucket_name": "invitta-studio-media" }],
+  // "kv_namespaces": [{ "binding": "CACHE_KV", "id": "<SEU_KV_ID>" }]
 }

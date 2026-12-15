@@ -4,7 +4,7 @@
  */
 
 import { authenticateRequest, handleApiRequest } from './cf/api.ts';
-import { escapeHtml, sanitizeSlug } from './cf/security.ts';
+import { base64ToBytes, escapeHtml, sanitizeSlug } from './cf/security.ts';
 import type { Env } from './cf/types.ts';
 
 export type { Env };
@@ -58,14 +58,28 @@ async function handleR2Request(request: Request, env: Env, url: URL): Promise<Re
     }
   }
 
-  const obj = await env.MEDIA_BUCKET.get(decodedKey);
-  if (!obj) {
+  const obj = env.MEDIA_BUCKET ? await env.MEDIA_BUCKET.get(decodedKey) : null;
+  if (obj) {
+    return new Response(obj.body, {
+      headers: {
+        'Content-Type': obj.httpMetadata?.contentType || 'application/octet-stream',
+        'Cache-Control': isPrivate ? 'private, no-store' : 'public, max-age=31536000, immutable',
+        'X-Content-Type-Options': 'nosniff',
+      },
+    });
+  }
+
+  const blob = await env.DB.prepare(`SELECT content_type, data_base64 FROM media_blobs WHERE r2_key = ? LIMIT 1`)
+    .bind(decodedKey)
+    .first<{ content_type: string; data_base64: string }>();
+
+  if (!blob) {
     return new Response('Objecto não encontrado', { status: 404 });
   }
 
-  return new Response(obj.body, {
+  return new Response(base64ToBytes(blob.data_base64), {
     headers: {
-      'Content-Type': obj.httpMetadata?.contentType || 'application/octet-stream',
+      'Content-Type': blob.content_type || 'application/octet-stream',
       'Cache-Control': isPrivate ? 'private, no-store' : 'public, max-age=31536000, immutable',
       'X-Content-Type-Options': 'nosniff',
     },

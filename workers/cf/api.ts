@@ -4,6 +4,7 @@ import { InvitationDocumentSchema } from '../../src/schemas/invitation.ts';
 import {
   buildClearSessionCookieHeader,
   buildSessionCookieHeader,
+  bytesToBase64,
   checkRateLimit,
   constantTimeStringEqual,
   escapeHtml,
@@ -475,7 +476,7 @@ export async function handleApiRequest(request: Request, env: Env): Promise<Resp
   // ========================
 
   if (p === '/api/public/settings' && m === 'GET') {
-    const cached = await env.CACHE_KV.get<Record<string, string>>('public_settings', 'json');
+    const cached = env.CACHE_KV ? await env.CACHE_KV.get<Record<string, string>>('public_settings', 'json') : null;
     if (cached) return json(cached);
     const { results } = await env.DB.prepare(`SELECT setting_key, setting_value FROM system_settings`).all<{
       setting_key: string;
@@ -483,7 +484,9 @@ export async function handleApiRequest(request: Request, env: Env): Promise<Resp
     }>();
     const settings: Record<string, string> = {};
     for (const r of results) settings[r.setting_key] = r.setting_value;
-    await env.CACHE_KV.put('public_settings', JSON.stringify(settings), { expirationTtl: 60 });
+    if (env.CACHE_KV) {
+      await env.CACHE_KV.put('public_settings', JSON.stringify(settings), { expirationTtl: 60 });
+    }
     return json(settings);
   }
 
@@ -995,7 +998,7 @@ export async function handleApiRequest(request: Request, env: Env): Promise<Resp
         .first<{ id: string; slug: string }>();
       if (!proj) return json({ error: 'Projecto não encontrado.' }, 404);
       await env.DB.prepare(`DELETE FROM invitation_projects WHERE id = ?`).bind(proj.id).run();
-      await env.CACHE_KV.delete(`inv:${proj.slug}`);
+      await env.CACHE_KV?.delete(`inv:${proj.slug}`);
       await logActivity(env, authUser.id, 'project_deleted', 'project', proj.id);
       return json({ ok: true });
     }
@@ -1118,7 +1121,7 @@ export async function handleApiRequest(request: Request, env: Env): Promise<Resp
             ),
       ]);
 
-      await env.CACHE_KV.delete(`inv:${targetSlug}`);
+      await env.CACHE_KV?.delete(`inv:${targetSlug}`);
       await logActivity(env, authUser.id, 'project_published', 'invitation', String(proj.id), { slug: targetSlug });
       const updated = await env.DB.prepare(`SELECT * FROM invitation_projects WHERE id = ?`).bind(proj.id).first();
       return json({ project: updated, publicPath: `/i/${targetSlug}` });
@@ -1204,7 +1207,7 @@ export async function handleApiRequest(request: Request, env: Env): Promise<Resp
         env.DB.prepare(`UPDATE invitation_projects SET status = 'unpublished', updated_at = datetime('now') WHERE id = ?`).bind(proj.id),
         env.DB.prepare(`UPDATE invitations SET is_active = 0, updated_at = datetime('now') WHERE project_id = ?`).bind(proj.id),
       ]);
-      await env.CACHE_KV.delete(`inv:${proj.slug}`);
+      await env.CACHE_KV?.delete(`inv:${proj.slug}`);
       return json({ ok: true });
     }
   }
@@ -1267,7 +1270,18 @@ export async function handleApiRequest(request: Request, env: Env): Promise<Resp
     const prefix = prefixMap[mimeRule.kind];
     const r2Key = `${prefix}/${crypto.randomUUID()}${ext}`;
 
-    await env.MEDIA_BUCKET.put(r2Key, bytes, { httpMetadata: { contentType: file.type } });
+    if (env.MEDIA_BUCKET) {
+      await env.MEDIA_BUCKET.put(r2Key, bytes, { httpMetadata: { contentType: file.type } });
+    } else {
+      if (bytes.byteLength > 1.2 * 1024 * 1024) {
+        return json({ error: 'Sem Cloudflare R2 configurado, cada ficheiro na base D1 tem limite de 1.2 MB.' }, 413);
+      }
+      await env.DB.prepare(
+        `INSERT INTO media_blobs (r2_key, content_type, data_base64) VALUES (?, ?, ?)`,
+      )
+        .bind(r2Key, file.type, bytesToBase64(bytes))
+        .run();
+    }
 
     const mediaId = crypto.randomUUID();
     await env.DB.prepare(
@@ -1288,8 +1302,13 @@ export async function handleApiRequest(request: Request, env: Env): Promise<Resp
       .bind(mediaId, authUser.id)
       .first<{ id: string; r2_key: string }>();
     if (!item) return json({ error: 'Ficheiro não encontrado.' }, 404);
-    await env.MEDIA_BUCKET.delete(item.r2_key);
-    await env.DB.prepare(`DELETE FROM invitation_media WHERE id = ?`).bind(item.id).run();
+    if (env.MEDIA_BUCKET) {
+      await env.MEDIA_BUCKET.delete(item.r2_key);
+    }
+    await env.DB.batch([
+      env.DB.prepare(`DELETE FROM media_blobs WHERE r2_key = ?`).bind(item.r2_key),
+      env.DB.prepare(`DELETE FROM invitation_media WHERE id = ?`).bind(item.id),
+    ]);
     return json({ ok: true });
   }
 
@@ -1788,7 +1807,18 @@ export async function handleApiRequest(request: Request, env: Env): Promise<Resp
     if (!payment) return json({ error: 'Pagamento não encontrado.' }, 404);
 
     const r2Key = `system/proof_${crypto.randomUUID()}${ext}`;
-    await env.MEDIA_BUCKET.put(r2Key, bytes, { httpMetadata: { contentType: file.type } });
+    if (env.MEDIA_BUCKET) {
+      await env.MEDIA_BUCKET.put(r2Key, bytes, { httpMetadata: { contentType: file.type } });
+    } else {
+      if (bytes.byteLength > 1.2 * 1024 * 1024) {
+        return json({ error: 'Sem Cloudflare R2 configurado, o comprovativo na base D1 tem limite de 1.2 MB.' }, 413);
+      }
+      await env.DB.prepare(
+        `INSERT INTO media_blobs (r2_key, content_type, data_base64) VALUES (?, ?, ?)`,
+      )
+        .bind(r2Key, file.type, bytesToBase64(bytes))
+        .run();
+    }
     await env.DB.batch([
       env.DB.prepare(`INSERT INTO payment_proofs (id, payment_id, r2_key, file_name, mime_type, file_size) VALUES (?, ?, ?, ?, ?, ?)`).bind(
         crypto.randomUUID(),
@@ -1937,7 +1967,7 @@ export async function handleApiRequest(request: Request, env: Env): Promise<Resp
       const id = decodeURIComponent(adminInvDel[1]);
       const row = await env.DB.prepare(`SELECT slug FROM invitation_projects WHERE id = ?`).bind(id).first<{ slug: string }>();
       await env.DB.prepare(`DELETE FROM invitation_projects WHERE id = ?`).bind(id).run();
-      if (row) await env.CACHE_KV.delete(`inv:${row.slug}`);
+      if (row) await env.CACHE_KV?.delete(`inv:${row.slug}`);
       await logActivity(env, authUser.id, 'admin_invitation_deleted', 'project', id);
       return json({ ok: true });
     }
@@ -2200,7 +2230,7 @@ export async function handleApiRequest(request: Request, env: Env): Promise<Resp
         ).bind(k, v, authUser.id),
       );
       if (stmts.length > 0) await env.DB.batch(stmts);
-      await env.CACHE_KV.delete('public_settings');
+      await env.CACHE_KV?.delete('public_settings');
       await logActivity(env, authUser.id, 'admin_settings_updated', 'system_settings', 'global');
       return json({ ok: true });
     }

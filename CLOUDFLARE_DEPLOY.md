@@ -1,36 +1,49 @@
 # Guia de Deploy na Infraestrutura Cloudflare — INVITTA STUDIO
 
-Este projecto funciona nativamente com **Cloudflare Workers**, **Cloudflare D1 (SQLite)**, **Cloudflare R2** e **Cloudflare KV**.
+Este projecto está pré-configurado no `wrangler.jsonc` para a sua conta Cloudflare e base de dados **Cloudflare D1**:
 
-## Porque acontecia erro no deploy anterior?
-1. `wrangler.jsonc` continha IDs fictícios (`<REPLACE_WITH_CLOUDFLARE_D1_DATABASE_ID>` e `<REPLACE_WITH_CLOUDFLARE_KV_NAMESPACE_ID>`), que faziam o Cloudflare rejeitar a validação durante o `wrangler deploy`.
-2. `database/migrations/0001_initial.sql` continha `PRAGMA foreign_keys = ON;`, que falha em execuções remotas no Cloudflare D1, e faltava o ficheiro de dados iniciais (`0002_seed_platform_data.sql`).
-3. `workers/index.ts` tinha apenas 2 rotas públicas; todas as restantes APIs (autenticação, projectos, publicação, QR nominal, RSVP, bilhética e painel admin) foram agora implementadas nativamente para Cloudflare D1/R2/KV.
+- **Account ID**: `856ff4c0c5045878ab9ae44cd759f254`
+- **D1 Database (`DB`)**: `invitta-studio-db` (`4895a816-e9f9-447b-a9c5-a17bf17f3494`)
+
+> **R2 e KV opcionais**: Caso ainda não tenha activado R2 nem criado KV na Cloudflare, o deploy funciona normalmente só com a base **D1** (carregamentos de imagens/comprovativos usam automaticamente a tabela `media_blobs` no D1 até activar o R2).
 
 ---
 
-## 1. Deploy Rápido (Provisionamento Automático Wrangler v4)
-O `wrangler.jsonc` está configurado para provisionar automaticamente D1 (`invitta-studio-db`), R2 (`invitta-studio-media`) e KV (`CACHE_KV`) durante o deploy:
+## 1. Criar as 29 Tabelas e Dados Iniciais no Cloudflare D1
+
+Execute no terminal autenticado com a sua conta Cloudflare:
+
+```bash
+npx wrangler login
+npx wrangler d1 migrations apply DB --remote
+```
+
+### Alternativa (via Consola Web da Cloudflare)
+Se preferir criar todas as tabelas directamente no painel **Cloudflare Dashboard → Workers & Pages → D1 → `invitta-studio-db` → Console**:
+1. Abra o ficheiro `database/cloudflare-d1-complete.sql`.
+2. Copie e execute o SQL na consola D1 (cria todas as 29 tabelas, índices, categorias, planos, 29 modelos e convites de demonstração).
+
+---
+
+## 2. Publicar o Worker e o Frontend
 
 ```bash
 npm install
-npm run build
-npx wrangler d1 migrations apply DB --remote
-npx wrangler deploy
+npm run deploy
 ```
 
-> Se já tiver criado manualmente a base D1 ou KV no painel da Cloudflare, pode opcionalmente adicionar `"database_id": "<SEU-UUID>"` em `d1_databases` e `"id": "<SEU-KV-ID>"` em `kv_namespaces` no ficheiro `wrangler.jsonc`.
+*(O comando `npm run deploy` executa `vite build && wrangler deploy`.)*
 
-## 2. Alternativa: Criar Todas as Tabelas via Consola Cloudflare D1
-Se preferir colar o SQL directamente no **Cloudflare Dashboard → Workers & Pages → D1 → invitta-studio-db → Console**, execute o conteúdo completo de:
-- `database/cloudflare-d1-complete.sql` (cria todas as 28 tabelas + índices + categorias + planos + 29 modelos + convites demo).
+---
 
 ## 3. Configurar Segredos de Produção
+
 ```bash
 npx wrangler secret put SESSION_SECRET
 npx wrangler secret put ADMIN_PASSCODE
 ```
-*(Opcional: `TURNSTILE_SECRET_KEY` se activar Cloudflare Turnstile).*
+
+*(Opcional: pode adicionar `r2_buckets` e `kv_namespaces` mais tarde no `wrangler.jsonc` quando activar Cloudflare R2 e KV.)*
 
 ## 4. Criar Primeiro Administrador
 Aceda ao URL publicado e clique em **Iniciar Sessão → Configurar Administrador Principal** (o registo inicial desactiva-se automaticamente após criar o primeiro Super Admin).

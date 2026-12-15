@@ -52,8 +52,8 @@ export interface Fetcher {
 
 export interface Env {
   DB: D1Database;
-  MEDIA_BUCKET: R2Bucket;
-  CACHE_KV: KVNamespace;
+  MEDIA_BUCKET?: R2Bucket;
+  CACHE_KV?: KVNamespace;
   ASSETS: Fetcher;
   APP_NAME?: string;
   PRIMARY_DOMAIN?: string;
