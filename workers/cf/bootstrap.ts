@@ -1,4 +1,4 @@
-import { D1_SCHEMA_STATEMENTS, D1_SEED_STATEMENTS } from './schemaAndSeed.ts';
+import { D1_SCHEMA_STATEMENTS, D1_SEED_STATEMENTS, D1_UPGRADE_STATEMENTS } from './schemaAndSeed.ts';
 import type { D1Database } from './types.ts';
 
 let readyPromise: Promise<void> | null = null;
@@ -87,6 +87,31 @@ async function bootstrapD1(db: D1Database): Promise<void> {
     Number(counts.templates_count) < 29
   ) {
     await runBatchesByByteBudget(db, D1_SEED_STATEMENTS, 8, 45_000);
+  }
+
+  const outdated = await db
+    .prepare(
+      `SELECT
+        (SELECT COUNT(*) FROM plans WHERE currency = 'EUR' OR name = 'Pro / Business') AS old_plans,
+        (SELECT COUNT(*) FROM system_settings WHERE setting_key = 'currency' AND setting_value = 'EUR') AS old_currency,
+        (SELECT COUNT(*) FROM invitation_templates WHERE is_personal = 0 AND schema_json LIKE '%Galeria Visual%') AS old_templates,
+        (SELECT COUNT(*) FROM invitations WHERE id = 'inv_demo_ana_miguel' AND published_json LIKE '%Galeria Visual%') AS old_demos`,
+    )
+    .first<{
+      old_plans: number;
+      old_currency: number;
+      old_templates: number;
+      old_demos: number;
+    }>();
+
+  if (
+    outdated &&
+    (Number(outdated.old_plans) > 0 ||
+      Number(outdated.old_currency) > 0 ||
+      Number(outdated.old_templates) > 0 ||
+      Number(outdated.old_demos) > 0)
+  ) {
+    await runBatchesByByteBudget(db, D1_UPGRADE_STATEMENTS, 8, 45_000);
   }
 }
 

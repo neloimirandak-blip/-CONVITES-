@@ -216,6 +216,57 @@ export const InvitationDocumentSchema = z.object({
 
 export type InvitationDocument = z.infer<typeof InvitationDocumentSchema>;
 
+export const SCROLL_ANIMATION_LABELS: Record<ScrollAnimationType, string> = {
+  none: 'Sem animação',
+  'fade-up': 'Subida Suave',
+  'fade-down': 'Descida Suave',
+  'zoom-in': 'Aproximação Suave',
+  'zoom-out': 'Afastamento Suave',
+  'parallax-3d': 'Profundidade 3D',
+  'word-reveal': 'Revelação Tipográfica',
+  'progressive-image': 'Galeria Progressiva',
+  'blur-reveal': 'Foco Progressivo',
+  'depth-shift': 'Deslocamento em Profundidade',
+};
+
+export const AMBIENT_EFFECT_LABELS: Record<AmbientEffectType, string> = {
+  none: 'Sem efeito ambiente',
+  'rose-petals': 'Pétalas de Rosa',
+  'gold-particles': 'Partículas Douradas',
+  'light-shimmer': 'Brilho Suave',
+};
+
+export const PHOTO_STYLE_LABELS: Record<PhotoStyle, string> = {
+  'fade-bottom': 'Degradê Suave na Base',
+  'framed-gold': 'Moldura Dourada Editorial',
+  polaroid: 'Retrato Clássico Inclinado',
+  'oval-editorial': 'Arco / Oval Clássico',
+  'full-cinematic': 'Cinematográfico Amplo',
+};
+
+export function formatKwanza(amountInCentimos: number, _currencyCode = 'AOA'): string {
+  const numeric = Number(amountInCentimos || 0) / 100;
+  if (!Number.isFinite(numeric) || numeric <= 0) return 'Gratuito';
+  const formatted = new Intl.NumberFormat('pt-AO', {
+    minimumFractionDigits: numeric % 1 === 0 ? 0 : 2,
+    maximumFractionDigits: 2,
+  }).format(numeric);
+  return `${formatted} Kz`;
+}
+
+export function formatPortugueseDate(dateStr?: string): string {
+  if (!dateStr) return '';
+  const match = dateStr.trim().match(/^(\d{4})-(\d{2})-(\d{2})$/);
+  if (!match) return dateStr;
+  const [, y, m, d] = match;
+  const months = [
+    'Janeiro', 'Fevereiro', 'Março', 'Abril', 'Maio', 'Junho',
+    'Julho', 'Agosto', 'Setembro', 'Outubro', 'Novembro', 'Dezembro',
+  ];
+  const monthName = months[Math.max(0, Math.min(11, Number(m) - 1))];
+  return `${Number(d)} de ${monthName} de ${y}`;
+}
+
 export interface CategoryFieldDefinition {
   key: string;
   label: string;
@@ -241,15 +292,15 @@ export const EVENT_CATEGORIES: CategoryMeta[] = [
     defaultOpening: 'double-doors',
     defaultThemeId: 'champagne-ivory',
     fields: [
-      { key: 'hosts', label: 'Nomes dos Noivos', type: 'text', placeholder: 'Luanna & Mário', required: true },
+      { key: 'hosts', label: 'Nomes dos Noivos', type: 'text', placeholder: 'André & Mila', required: true },
       { key: 'parents', label: 'Pais dos Noivos (opcional)', type: 'text', placeholder: 'Com as bênçãos dos nossos pais' },
       { key: 'quote', label: 'Frase ou Versículo Romântico', type: 'text', placeholder: 'O amor é paciente, o amor é bondoso...' },
       { key: 'eventDate', label: 'Data do Evento', type: 'date', placeholder: '2026-09-19', required: true },
       { key: 'ceremonyTime', label: 'Hora da Cerimónia', type: 'time', placeholder: '16:00' },
-      { key: 'ceremonyVenue', label: 'Local da Cerimónia', type: 'text', placeholder: 'Quinta da Bellavista, Sintra' },
-      { key: 'receptionVenue', label: 'Local da Recepção', type: 'text', placeholder: 'Salão Nobre das Camélias' },
-      { key: 'dressCode', label: 'Dress Code', type: 'text', placeholder: 'Fato Escuro / Vestido Longo' },
-      { key: 'whatsapp', label: 'WhatsApp dos Noivos', type: 'tel', placeholder: '+351912345678' },
+      { key: 'ceremonyVenue', label: 'Local da Cerimónia', type: 'text', placeholder: 'Salão Nobre das Palmeiras, Luanda' },
+      { key: 'receptionVenue', label: 'Local da Recepção', type: 'text', placeholder: 'Jardim das Acácias' },
+      { key: 'dressCode', label: 'Código de Vestuário', type: 'text', placeholder: 'Fato Escuro / Vestido Longo' },
+      { key: 'whatsapp', label: 'WhatsApp dos Noivos', type: 'tel', placeholder: '+244923000000' },
     ],
   },
   {
@@ -271,32 +322,32 @@ export const EVENT_CATEGORIES: CategoryMeta[] = [
   {
     slug: 'festas-privadas',
     name: 'Festas Privadas e Celebrações',
-    description: 'Soirées exclusivas, jantares privados e festas temáticas em degradê borgonha e ouro.',
+    description: 'Festas exclusivas, jantares privados e celebrações temáticas em degradê borgonha e ouro.',
     defaultOpening: 'theater-curtains',
     defaultThemeId: 'burgundy-velvet',
     fields: [
-      { key: 'hosts', label: 'Anfitrião / Nome da Festa', type: 'text', placeholder: 'Soirée de Verão na Comporta', required: true },
+      { key: 'hosts', label: 'Anfitrião / Nome da Festa', type: 'text', placeholder: 'Festa de Verão em Luanda', required: true },
       { key: 'eventDate', label: 'Data', type: 'date', placeholder: '2026-07-25', required: true },
       { key: 'ceremonyTime', label: 'Hora', type: 'time', placeholder: '21:00' },
-      { key: 'ceremonyVenue', label: 'Morada Secreta / Local', type: 'text', placeholder: 'Pavilhão Atlântico, Comporta' },
+      { key: 'ceremonyVenue', label: 'Morada / Local do Evento', type: 'text', placeholder: 'Pavilhão Atlântico, Ilha de Luanda' },
       { key: 'dressCode', label: 'Código de Vestuário', type: 'text', placeholder: 'Veludo & Ouro' },
-      { key: 'whatsapp', label: 'WhatsApp da Organização', type: 'tel', placeholder: '+351912000111' },
+      { key: 'whatsapp', label: 'WhatsApp da Organização', type: 'tel', placeholder: '+244923000111' },
     ],
   },
   {
     slug: 'corporativo',
     name: 'Eventos Empresariais e Corporativos',
-    description: 'Galas anuais, jantares executivos, entregas de prémios e networking.',
+    description: 'Galas anuais, jantares executivos, entregas de prémios e contactos profissionais.',
     defaultOpening: 'light-reveal',
     defaultThemeId: 'royal-sapphire',
     fields: [
-      { key: 'company', label: 'Empresa / Organização', type: 'text', placeholder: 'Grupo Lusitânia Capital', required: true },
+      { key: 'company', label: 'Empresa / Organização', type: 'text', placeholder: 'Grupo Atlântico Empresarial', required: true },
       { key: 'eventTitle', label: 'Nome do Evento', type: 'text', placeholder: 'Gala Anual de Liderança 2026', required: true },
       { key: 'eventDate', label: 'Data', type: 'date', placeholder: '2026-11-12', required: true },
       { key: 'ceremonyTime', label: 'Credenciamento', type: 'time', placeholder: '18:30' },
-      { key: 'ceremonyVenue', label: 'Centro / Hotel', type: 'text', placeholder: 'Hotel Tivoli Avenida, Lisboa' },
-      { key: 'dressCode', label: 'Traje Executivo', type: 'text', placeholder: 'Black Tie / Fato Formal' },
-      { key: 'whatsapp', label: 'Concierge WhatsApp', type: 'tel', placeholder: '+351913000222' },
+      { key: 'ceremonyVenue', label: 'Centro / Hotel', type: 'text', placeholder: 'Hotel Epic Sana, Luanda' },
+      { key: 'dressCode', label: 'Traje Executivo', type: 'text', placeholder: 'Traje de Gala / Fato Formal' },
+      { key: 'whatsapp', label: 'Contacto WhatsApp da Equipa', type: 'tel', placeholder: '+244923000222' },
     ],
   },
   {
@@ -417,12 +468,12 @@ export const EVENT_CATEGORIES: CategoryMeta[] = [
     defaultOpening: 'antique-door',
     defaultThemeId: 'terracotta-warm',
     fields: [
-      { key: 'brandName', label: 'Marca / Espaço', type: 'text', placeholder: 'Maison Valmont Lisboa', required: true },
+      { key: 'brandName', label: 'Marca / Espaço', type: 'text', placeholder: 'Casa Valmont', required: true },
       { key: 'eventDate', label: 'Data de Inauguração', type: 'date', placeholder: '2026-10-15', required: true },
-      { key: 'ceremonyTime', label: 'Cocktail de Abertura', type: 'time', placeholder: '19:00' },
-      { key: 'ceremonyVenue', label: 'Morada do Espaço', type: 'text', placeholder: 'Rua do Alecrim 42, Chiado' },
-      { key: 'dressCode', label: 'Dress Code', type: 'text', placeholder: 'Cocktail Chic' },
-      { key: 'whatsapp', label: 'WhatsApp VIP', type: 'tel', placeholder: '+351921000101' },
+      { key: 'ceremonyTime', label: 'Recepção de Abertura', type: 'time', placeholder: '19:00' },
+      { key: 'ceremonyVenue', label: 'Morada do Espaço', type: 'text', placeholder: 'Rua das Acácias 42, Talatona' },
+      { key: 'dressCode', label: 'Código de Vestuário', type: 'text', placeholder: 'Traje Social Elegante' },
+      { key: 'whatsapp', label: 'WhatsApp da Organização', type: 'tel', placeholder: '+244923000101' },
     ],
   },
   {
@@ -437,10 +488,14 @@ export const EVENT_CATEGORIES: CategoryMeta[] = [
       { key: 'eventDate', label: 'Data', type: 'date', placeholder: '2026-12-05', required: true },
       { key: 'ceremonyTime', label: 'Hora', type: 'time', placeholder: '19:00' },
       { key: 'ceremonyVenue', label: 'Local', type: 'text', placeholder: 'A definir' },
-      { key: 'whatsapp', label: 'WhatsApp', type: 'tel', placeholder: '+351922000202' },
+      { key: 'whatsapp', label: 'WhatsApp', type: 'tel', placeholder: '+244923000202' },
     ],
   },
 ];
+
+export const CATEGORY_NAME_BY_SLUG: Record<string, string> = Object.fromEntries(
+  EVENT_CATEGORIES.map((c) => [c.slug, c.name]),
+);
 
 export const OPENING_CATALOG: Array<{
   type: OpeningType;
@@ -459,6 +514,10 @@ export const OPENING_CATALOG: Array<{
   { type: 'particle-morph', name: 'Transformação de Partículas', description: 'Partículas douradas convergem para compor o convite.', tier: 'premium' },
   { type: 'cinematic-zoom', name: 'Zoom Cinematográfico 3D', description: 'Aproximação de câmara com profundidade de campo e desfoque suave.', tier: 'premium' },
 ];
+
+export const OPENING_NAME_BY_TYPE: Record<OpeningType, string> = Object.fromEntries(
+  OPENING_CATALOG.map((o) => [o.type, o.name]),
+) as Record<OpeningType, string>;
 
 export interface ThemePreset {
   id: string;
@@ -574,6 +633,11 @@ export const THEME_PRESETS: ThemePreset[] = [
   },
 ];
 
+export interface ProgramItem {
+  time: string;
+  title: string;
+}
+
 export interface DefaultInvitationOptions {
   heroPhotoUrl?: string;
   galleryUrls?: string[];
@@ -581,6 +645,7 @@ export interface DefaultInvitationOptions {
   ambientEffect?: AmbientEffectType;
   doorColor?: string;
   sealColor?: string;
+  programItems?: ProgramItem[];
 }
 
 export function computeMonogram(rawTitle: string): string {
@@ -664,7 +729,7 @@ export function buildDefaultInvitation(
   const isAcademic = categorySlug === 'defesas-academicas';
   const subtitle = isAcademic
     ? `${details.institution || 'Universidade de Coimbra'} · ${details.course || 'Sessão Pública de Defesa'}`
-    : `${eventDate} · ${venue}`;
+    : `${formatPortugueseDate(eventDate)} · ${venue}`;
 
   const messageBody = isAcademic
     ? `Temos a honra de convidar V. Exa. para a prova pública de defesa do trabalho "${details.thesisTitle || 'Investigação Académica'}", apresentada por ${details.studentName || displayTitle}, sob orientação de ${details.advisor || 'Corpo Docente'}.`
@@ -721,7 +786,7 @@ export function buildDefaultInvitation(
         type: 'hero',
         title: displayTitle,
         subtitle,
-        body: details.quote || (isAcademic ? `Sessão Pública Solene · ${displayHosts}` : `Save the Date · ${displayHosts}`),
+        body: details.quote || (isAcademic ? `Sessão Pública Solene · ${displayHosts}` : `Guarde Esta Data · ${displayHosts}`),
         visible: true,
         backgroundType: 'gradient',
         backgroundColor: theme.background,
@@ -793,7 +858,7 @@ export function buildDefaultInvitation(
         id: 'sec-countdown',
         type: 'countdown',
         title: 'Contagem Decrescente',
-        subtitle: `${eventDate} às ${ceremonyTime}`,
+        subtitle: `${formatPortugueseDate(eventDate)} às ${ceremonyTime}`,
         body: `Falta pouco para celebrarmos com ${displayHosts}.`,
         visible: true,
         backgroundType: 'gradient',
@@ -810,14 +875,14 @@ export function buildDefaultInvitation(
         paddingY: 'normal',
         animation: { type: 'zoom-in', speed: 1, intensity: 1, durationMs: 850, direction: 'center', delayMs: 0, exitEffect: 'scale', bidirectional: true },
         elements: [],
-        data: { targetDate: `${eventDate}T${ceremonyTime}:00` },
+        data: { targetDate: `${eventDate}T${ceremonyTime.slice(0, 5)}:00` },
       },
       {
         id: 'sec-program',
         type: 'program',
-        title: 'Programa do Evento',
+        title: 'Programa do Horário',
         subtitle: `Horários · ${displayHosts}`,
-        body: `Cada momento de ${displayHosts} foi desenhado com carinho.`,
+        body: `Cada momento de ${displayHosts} foi preparado ao detalhe.`,
         visible: true,
         backgroundType: 'gradient',
         backgroundColor: theme.background,
@@ -834,19 +899,22 @@ export function buildDefaultInvitation(
         animation: { type: 'fade-up', speed: 1, intensity: 1, durationMs: 850, direction: 'up', delayMs: 0, exitEffect: 'fade', bidirectional: true },
         elements: [],
         data: {
-          items: isAcademic
-            ? [
-                { time: ceremonyTime, title: 'Abertura da Sessão pelo Presidente do Júri' },
-                { time: '15:00', title: 'Apresentação Oral do Candidato (25 min)' },
-                { time: '15:30', title: 'Arguição e Debate Académico' },
-                { time: '16:30', title: 'Deliberação e Proclamação dos Resultados' },
-              ]
-            : [
-                { time: ceremonyTime, title: 'Recepção de Boas-Vindas' },
-                { time: '18:00', title: 'Momento Principal & Brinde' },
-                { time: '20:00', title: 'Jantar de Celebração' },
-                { time: '22:30', title: 'Música e Festa' },
-              ],
+          items:
+            options.programItems && options.programItems.length > 0
+              ? options.programItems
+              : isAcademic
+                ? [
+                    { time: ceremonyTime, title: 'Abertura da Sessão pelo Presidente do Júri' },
+                    { time: '15:00', title: 'Apresentação Oral do Candidato (25 min)' },
+                    { time: '15:30', title: 'Arguição e Debate Académico' },
+                    { time: '16:30', title: 'Deliberação e Proclamação dos Resultados' },
+                  ]
+                : [
+                    { time: ceremonyTime, title: 'Recepção de Boas-Vindas' },
+                    { time: '18:00', title: 'Momento Principal & Brinde' },
+                    { time: '20:00', title: 'Jantar de Celebração' },
+                    { time: '22:30', title: 'Música e Festa' },
+                  ],
         },
       },
       {
@@ -877,7 +945,7 @@ export function buildDefaultInvitation(
       {
         id: 'sec-dress',
         type: 'dress-code',
-        title: 'Dress Code & Presentes',
+        title: 'Código de Vestuário & Presentes',
         subtitle: details.dressCode || 'Traje Formal Elegante',
         body: `Sugerimos tons neutros, marfim, champagne ou preto clássico para harmonizar com a celebração de ${displayHosts}.`,
         visible: !isAcademic,
@@ -900,9 +968,9 @@ export function buildDefaultInvitation(
       {
         id: 'sec-gallery',
         type: 'gallery',
-        title: 'Galeria Visual',
-        subtitle: `Momentos de ${displayHosts}`,
-        body: 'Adicione ou substitua fotografias da sua biblioteca multimédia para exibir com transição ampliada.',
+        title: 'Fotos do Local do Evento',
+        subtitle: venue ? `Espaço da Celebração · ${venue}` : `Local do Evento · ${displayHosts}`,
+        body: 'Conheça os ambientes e detalhes do espaço preparado para receber este momento especial.',
         visible: true,
         backgroundType: 'gradient',
         backgroundColor: theme.surface,
@@ -924,7 +992,7 @@ export function buildDefaultInvitation(
         id: 'sec-rsvp',
         type: 'rsvp',
         title: 'Confirmação de Presença',
-        subtitle: `RSVP Online · ${displayHosts}`,
+        subtitle: `Confirmação de Presença · ${displayHosts}`,
         body: `Por favor confirme a sua presença no evento de ${displayHosts} e indique o número de acompanhantes.`,
         visible: true,
         backgroundType: 'gradient',

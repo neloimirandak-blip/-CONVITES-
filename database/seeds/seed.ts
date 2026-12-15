@@ -56,25 +56,38 @@ export function seedDatabase(db: Database.Database): void {
   `);
 
   insertPlan.run(
-    'plan_free', 'free', 'Gratuito', 'Para experimentar a experiência INVITTA', 0, 'EUR',
+    'plan_free', 'free', 'Gratuito', 'Para experimentar a experiência INVITTA', 0, 'AOA',
     2, 50, 5, 0, 0, 0, 0, 0, 0, 0,
-    JSON.stringify(['Modelos gratuitos curados', 'Até 2 convites activos', 'Aberturas clássicas', 'Link público e partilha WhatsApp', 'Marca discreta INVITTA STUDIO']),
+    JSON.stringify(['Modelos gratuitos curados', 'Até 2 convites activos', 'Aberturas clássicas', 'Link público e partilha WhatsApp', 'Marca de água INVITTA STUDIO']),
     0, 1
   );
 
   insertPlan.run(
-    'plan_premium', 'premium', 'Premium', 'Ideal para casamentos, defesas e celebrações memoráveis', 1900, 'EUR',
+    'plan_premium', 'premium', 'Premium', 'Ideal para casamentos, defesas e celebrações memoráveis', 1500000, 'AOA',
     15, 500, 25, 1, 1, 1, 1, 1, 0, 0,
-    JSON.stringify(['Todos os modelos premium', 'Todas as 10 aberturas cinematográficas', 'Música de fundo personalizada', 'Sem marca de água', 'Estatísticas detalhadas e 500 MB R2', 'Emissão de até 100 ingressos QR']),
+    JSON.stringify(['Todos os modelos premium', 'Todas as 10 aberturas cinematográficas', 'Música de fundo personalizada', 'Sem marca de água', 'Estatísticas detalhadas e 500 MB de espaço', 'Emissão de até 100 ingressos QR']),
     1, 2
   );
 
   insertPlan.run(
-    'plan_pro', 'pro', 'Pro / Business', 'Para agências, organizadores e eventos corporativos', 4900, 'EUR',
+    'plan_pro', 'pro', 'Profissional / Empresarial', 'Para agências, organizadores e eventos corporativos', 3500000, 'AOA',
     100, 2500, 50, 1, 1, 1, 1, 1, 1, 1,
-    JSON.stringify(['Convites ilimitados (até 100 activos)', 'Ingressos com QR Code e equipa de portaria', 'Gestão avançada de convidados', 'Domínio personalizado', 'Identidade visual própria', '2.5 GB de armazenamento multimédia R2']),
+    JSON.stringify(['Convites ilimitados (até 100 activos)', 'Ingressos com QR Code e equipa de portaria', 'Gestão avançada de convidados', 'Domínio personalizado', 'Identidade visual própria', '2.5 GB de armazenamento multimédia']),
     0, 3
   );
+
+  // Migração segura de bases de dados antigas em EUR para Kuanza Angolano (AOA)
+  db.prepare(`UPDATE plans SET currency = 'AOA', features_json = ? WHERE id = 'plan_free' AND currency = 'EUR'`).run(
+    JSON.stringify(['Modelos gratuitos curados', 'Até 2 convites activos', 'Aberturas clássicas', 'Link público e partilha WhatsApp', 'Marca de água INVITTA STUDIO'])
+  );
+  db.prepare(`UPDATE plans SET currency = 'AOA', price_monthly = 1500000, features_json = ? WHERE id = 'plan_premium' AND (currency = 'EUR' OR price_monthly = 1900)`).run(
+    JSON.stringify(['Todos os modelos premium', 'Todas as 10 aberturas cinematográficas', 'Música de fundo personalizada', 'Sem marca de água', 'Estatísticas detalhadas e 500 MB de espaço', 'Emissão de até 100 ingressos QR'])
+  );
+  db.prepare(`UPDATE plans SET currency = 'AOA', name = 'Profissional / Empresarial', price_monthly = 3500000, features_json = ? WHERE id = 'plan_pro' AND (currency = 'EUR' OR price_monthly = 4900 OR name = 'Pro / Business')`).run(
+    JSON.stringify(['Convites ilimitados (até 100 activos)', 'Ingressos com QR Code e equipa de portaria', 'Gestão avançada de convidados', 'Domínio personalizado', 'Identidade visual própria', '2.5 GB de armazenamento multimédia'])
+  );
+  db.prepare(`UPDATE payments SET currency = 'AOA' WHERE currency = 'EUR'`).run();
+  db.prepare(`UPDATE ticket_categories SET currency = 'AOA' WHERE currency = 'EUR'`).run();
 
   const upsertCategory = db.prepare(`
     INSERT INTO template_categories (id, slug, name, description, icon_name, default_fields_json, is_active, sort_order)
@@ -177,19 +190,19 @@ export function seedDatabase(db: Database.Database): void {
       id: 'tpl_envelope_selo_polaroid',
       slug: 'envelope-selo-polaroid',
       categorySlug: 'casamentos',
-      name: 'Envelope Selo Dourado & Polaroid',
-      description: 'Envelope cinza-oliva com selo de cera dourada, carta editorial e foto Polaroid editável.',
+      name: 'Envelope Selo Dourado & Retrato',
+      description: 'Envelope cinza-oliva com selo de cera dourada, carta editorial e fotografia em retrato editável.',
       styleTag: 'Editorial Romântico',
       themeId: 'champagne-ivory',
       opening: 'wax-envelope',
       isPremium: 0,
-      sampleTitle: 'Brittany & Michael',
+      sampleTitle: 'Beatriz & Miguel',
       previewImageUrl: ATTACHED_ASSETS.envelopeSeloPolaroid,
       photoStyle: 'polaroid',
       ambientEffect: 'gold-particles',
       doorColor: '#5B594F',
       details: {
-        hosts: 'Brittany & Michael',
+        hosts: 'Beatriz & Miguel',
         quote: 'Juntos com as nossas famílias convidamos para celebrar o nosso casamento.',
         eventDate: '2026-08-30',
         ceremonyTime: '15:00',
@@ -207,17 +220,17 @@ export function seedDatabase(db: Database.Database): void {
       themeId: 'obsidian-gold',
       opening: 'light-reveal',
       isPremium: 1,
-      sampleTitle: 'Riley & Grey',
+      sampleTitle: 'Raquel & Gonçalo',
       previewImageUrl: ATTACHED_ASSETS.noiteFloralSchedule,
       photoStyle: 'framed-gold',
       ambientEffect: 'gold-particles',
       details: {
-        hosts: 'Riley & Grey',
+        hosts: 'Raquel & Gonçalo',
         quote: 'Uma noite inesquecível sob luz de velas e flores de marfim.',
         eventDate: '2026-08-16',
         ceremonyTime: '18:00',
-        ceremonyVenue: 'Casa Atlântica, Cascais',
-        dressCode: 'Black Tie / Elegante',
+        ceremonyVenue: 'Casa Atlântica, Luanda',
+        dressCode: 'Traje de Gala / Elegante',
       },
     },
     {
@@ -240,7 +253,7 @@ export function seedDatabase(db: Database.Database): void {
         quote: 'O amor tudo sofre, tudo crê, tudo espera, tudo suporta.',
         eventDate: '2026-09-20',
         ceremonyTime: '19:00',
-        ceremonyVenue: 'Allure Receções & Eventos',
+        ceremonyVenue: 'Espaço Alvorada & Eventos',
         dressCode: 'Verde Oliva, Marfim e Neutros',
       },
     },
@@ -272,23 +285,23 @@ export function seedDatabase(db: Database.Database): void {
       id: 'tpl_editorial_toscano',
       slug: 'editorial-toscano-minimal',
       categorySlug: 'casamentos',
-      name: 'Editorial Toscano Minimal',
-      description: 'Estética minimalista italiana em degradê creme, monograma circular e ilustrações finas.',
+      name: 'Editorial Toscano Minimalista',
+      description: 'Estética minimalista em degradê creme, monograma circular e ilustrações finas.',
       styleTag: 'Editorial Toscano',
       themeId: 'champagne-ivory',
       opening: 'sliding-letter',
       isPremium: 1,
-      sampleTitle: 'Elena & Matteo',
+      sampleTitle: 'Helena & Mateus',
       previewImageUrl: ATTACHED_ASSETS.editorialToscano,
       photoStyle: 'oval-editorial',
       ambientEffect: 'light-shimmer',
       details: {
-        hosts: 'Elena & Matteo',
-        quote: 'Villa Aurélia — Três dias de celebração, gastronomia e arte.',
+        hosts: 'Helena & Mateus',
+        quote: 'Quinta Aurélia — Três dias de celebração, gastronomia e arte.',
         eventDate: '2027-09-18',
         ceremonyTime: '17:00',
-        ceremonyVenue: 'Villa Aurélia, Toscana',
-        dressCode: 'Black Tie Optional',
+        ceremonyVenue: 'Quinta Aurélia, Vale do Sol',
+        dressCode: 'Traje de Gala Opcional',
       },
     },
     {
@@ -318,9 +331,9 @@ export function seedDatabase(db: Database.Database): void {
       id: 'tpl_40_anos_polaroid',
       slug: 'quarenta-anos-polaroid',
       categorySlug: 'aniversarios',
-      name: '40 Anos Polaroid Festiva',
-      description: 'Foto Polaroid editável com balões metálicos, degradê champagne e confettis dourados.',
-      styleTag: 'Festa Champagne',
+      name: '40 Anos Retrato Festivo',
+      description: 'Fotografia em retrato editável com balões metálicos, degradê champanhe e confetes dourados.',
+      styleTag: 'Festa Champanhe',
       themeId: 'champagne-ivory',
       opening: 'gift-box',
       isPremium: 0,
@@ -499,17 +512,17 @@ export function seedDatabase(db: Database.Database): void {
       id: 'tpl_soiree_borgonha',
       slug: 'soiree-borgonha-ouro',
       categorySlug: 'festas-privadas',
-      name: 'Soirée Borgonha & Ouro',
+      name: 'Noite de Gala Borgonha & Ouro',
       description: 'Degradê profundo vinho borgonha com cortinas de teatro e partículas douradas.',
       styleTag: 'Borgonha Veludo',
       themeId: 'burgundy-velvet',
       opening: 'theater-curtains',
       isPremium: 1,
-      sampleTitle: 'Soirée de Outono na Comporta',
+      sampleTitle: 'Festa de Outono na Baía',
       previewImageUrl: ATTACHED_ASSETS.noiteFloralSchedule,
       photoStyle: 'framed-gold',
       ambientEffect: 'gold-particles',
-      details: { hosts: 'Soirée Privada na Comporta', eventDate: '2026-10-24', ceremonyTime: '21:00', ceremonyVenue: 'Pavilhão Atlântico' },
+      details: { hosts: 'Festa Privada na Baía', eventDate: '2026-10-24', ceremonyTime: '21:00', ceremonyVenue: 'Pavilhão Atlântico, Benguela' },
     },
     {
       id: 'tpl_gala_safira_corp',
@@ -596,16 +609,16 @@ export function seedDatabase(db: Database.Database): void {
       slug: 'lancamento-horizonte-3d',
       categorySlug: 'projectos',
       name: 'Estreia Horizonte Partículas',
-      description: 'Transformação de partículas douradas sobre degradê escuro para startups e lançamentos.',
+      description: 'Transformação de partículas douradas sobre degradê escuro para empresas e lançamentos.',
       styleTag: 'Inovação & Design',
       themeId: 'obsidian-gold',
       opening: 'particle-morph',
       isPremium: 1,
-      sampleTitle: 'Lançamento Atelier Horizonte',
+      sampleTitle: 'Lançamento Estúdio Horizonte',
       previewImageUrl: ATTACHED_ASSETS.noiteFloralSchedule,
       photoStyle: 'framed-gold',
       ambientEffect: 'gold-particles',
-      details: { projectTitle: 'Atelier Horizonte 2026', presenter: 'Estúdio Forma & Luz', eventDate: '2026-09-29', ceremonyTime: '18:00', ceremonyVenue: 'Fábrica Braço de Prata' },
+      details: { projectTitle: 'Estúdio Horizonte 2026', presenter: 'Estúdio Forma & Luz', eventDate: '2026-09-29', ceremonyTime: '18:00', ceremonyVenue: 'Centro Cultural de Luanda' },
     },
     {
       id: 'tpl_defesa_magna',
@@ -653,17 +666,17 @@ export function seedDatabase(db: Database.Database): void {
       id: 'tpl_estreia_maison',
       slug: 'inauguracao-maison',
       categorySlug: 'inauguracoes',
-      name: 'Porta Clássica Chiado',
+      name: 'Porta Clássica Miramar',
       description: 'Porta antiga com puxador dourado e degradê terracota & mel para inaugurações.',
       styleTag: 'Arquitectónico Mel',
       themeId: 'terracotta-warm',
       opening: 'antique-door',
       isPremium: 1,
-      sampleTitle: 'Inauguração Maison Valmont',
+      sampleTitle: 'Inauguração Casa Valmont',
       previewImageUrl: ATTACHED_ASSETS.porDoSolAnaPaulo,
       photoStyle: 'framed-gold',
       ambientEffect: 'gold-particles',
-      details: { brandName: 'Maison Valmont', eventDate: '2026-10-15', ceremonyTime: '19:00', ceremonyVenue: 'Rua do Alecrim 42, Chiado' },
+      details: { brandName: 'Casa Valmont', eventDate: '2026-10-15', ceremonyTime: '19:00', ceremonyVenue: 'Avenida Comandante Gika, Luanda' },
     },
     {
       id: 'tpl_personalizado_lavanda',
@@ -733,9 +746,9 @@ export function seedDatabase(db: Database.Database): void {
       id: 'tpl_aniversario_atelier',
       slug: 'atelier-champagne',
       categorySlug: 'aniversarios',
-      name: 'Atelier Champagne',
-      description: 'Aniversário luminoso em degradê champagne com Polaroid festiva e confettis suaves.',
-      styleTag: 'Celebrar Champagne',
+      name: 'Estúdio Champanhe',
+      description: 'Aniversário luminoso em degradê champanhe com retrato festivo e confetes suaves.',
+      styleTag: 'Celebrar Champanhe',
       themeId: 'champagne-ivory',
       opening: 'gift-box',
       isPremium: 0,
@@ -743,7 +756,7 @@ export function seedDatabase(db: Database.Database): void {
       previewImageUrl: ATTACHED_ASSETS.quarentaAnosMaria,
       photoStyle: 'polaroid',
       ambientEffect: 'gold-particles',
-      details: { honoree: '30 Anos — Sofia Ribeiro', quote: 'Um brinde dourado a uma nova década de sonhos.', eventDate: '2026-10-10', ceremonyTime: '20:30', ceremonyVenue: 'Casa das Histórias, Cascais' },
+      details: { honoree: '30 Anos — Sofia Ribeiro', quote: 'Um brinde dourado a uma nova década de sonhos.', eventDate: '2026-10-10', ceremonyTime: '20:30', ceremonyVenue: 'Salão das Palmeiras, Luanda' },
     },
   ];
 
@@ -788,21 +801,31 @@ export function seedDatabase(db: Database.Database): void {
     platform_slogan: 'Transforma momentos especiais em experiências inesquecíveis.',
     primary_domain: 'invittastudio.com',
     support_email: 'suporte@invittastudio.com',
-    whatsapp_contact: '+351912345678',
-    currency: 'EUR',
+    whatsapp_contact: '+244923456789',
+    currency: 'AOA',
     language: 'pt-PT',
-    watermark_text: 'Criado com INVITTA STUDIO',
+    watermark_text: 'INVITTA STUDIO',
     max_upload_mb_global: '50',
     storage_retention_days: '365',
     terms_text: 'Os convites publicados pertencem aos respectivos autores. É proibida a utilização abusiva ou envio de spam.',
-    privacy_text: 'Os dados de convidados e confirmações RSVP são protegidos e podem ser exportados ou eliminados a qualquer momento pelo titular da conta.',
-    payment_bank_iban: 'PT50 0033 0000 4567 8912 345 67 · Banco Invitta Europa',
-    payment_multicaixa_entity: 'Entidade 10542 · Referência gerada automaticamente após pedido',
+    privacy_text: 'Os dados de convidados e confirmações de presença são protegidos e podem ser exportados ou eliminados a qualquer momento pelo titular da conta.',
+    payment_bank_iban: 'AO06 0040 0000 4567 8912 345 67 · Banco Invitta Angola',
+    payment_multicaixa_entity: 'Entidade 10542 · Multicaixa Express (Referência gerada automaticamente após pedido)',
   };
 
   for (const [k, v] of Object.entries(defaultSettings)) {
     insertSetting.run(k, v);
   }
+
+  db.prepare(`UPDATE system_settings SET setting_value = 'AOA' WHERE setting_key = 'currency' AND setting_value = 'EUR'`).run();
+  db.prepare(`UPDATE system_settings SET setting_value = ? WHERE setting_key = 'payment_bank_iban' AND setting_value LIKE 'PT50%'`).run(
+    defaultSettings.payment_bank_iban
+  );
+  db.prepare(`UPDATE system_settings SET setting_value = ? WHERE setting_key = 'payment_multicaixa_entity' AND setting_value NOT LIKE '%Multicaixa Express%'`).run(
+    defaultSettings.payment_multicaixa_entity
+  );
+  db.prepare(`UPDATE system_settings SET setting_value = 'INVITTA STUDIO' WHERE setting_key = 'watermark_text' AND setting_value = 'Criado com INVITTA STUDIO'`).run();
+  db.prepare(`UPDATE system_settings SET setting_value = '+244923456789' WHERE setting_key = 'whatsapp_contact' AND setting_value = '+351912345678'`).run();
 
   // Showcase user & public invitations
   const showcaseExists = db.prepare(`SELECT id FROM users WHERE id = 'user_showcase'`).get();
@@ -812,8 +835,8 @@ export function seedDatabase(db: Database.Database): void {
       VALUES ('user_showcase', 'galeria@invittastudio.internal', 'locked', 'locked', 'role_client', 'active', 1)
     `).run();
     db.prepare(`
-      INSERT INTO user_profiles (user_id, full_name, company_name)
-      VALUES ('user_showcase', 'Curadoria INVITTA STUDIO', 'INVITTA STUDIO')
+      INSERT INTO user_profiles (user_id, full_name, company_name, timezone)
+      VALUES ('user_showcase', 'Curadoria INVITTA STUDIO', 'INVITTA STUDIO', 'Africa/Luanda')
     `).run();
   }
 
@@ -826,10 +849,10 @@ export function seedDatabase(db: Database.Database): void {
       quote: 'O amor é paciente, o amor é bondoso — convidamos para celebrar o nosso dia.',
       eventDate: '2026-09-19',
       ceremonyTime: '16:00',
-      ceremonyVenue: 'Quinta da Bellavista, Sintra',
-      receptionVenue: 'Salão Nobre das Camélias',
+      ceremonyVenue: 'Salão Nobre das Palmeiras, Luanda',
+      receptionVenue: 'Terraço Atlântico da Ilha',
       dressCode: 'Fato Escuro / Vestido Longo',
-      whatsapp: '+351912345678',
+      whatsapp: '+244923456789',
     },
     'double-doors',
     'champagne-ivory',

@@ -8,8 +8,31 @@ import {
   X,
 } from 'lucide-react';
 import React, { useCallback, useEffect, useState } from 'react';
-import { buildDefaultInvitation, OPENING_CATALOG, type OpeningType } from '../../schemas/invitation.ts';
+import {
+  OPENING_CATALOG,
+  OPENING_NAME_BY_TYPE,
+  buildDefaultInvitation,
+  formatKwanza,
+  type OpeningType,
+} from '../../schemas/invitation.ts';
 import { apiFetch, getMemoryToken } from '../../services/api.ts';
+
+const SETTING_LABELS: Record<string, string> = {
+  platform_name: 'Nome da Plataforma',
+  platform_slogan: 'Slogan Principal',
+  primary_domain: 'Domínio Principal',
+  support_email: 'E-mail de Suporte',
+  whatsapp_contact: 'WhatsApp de Suporte',
+  currency: 'Moeda (Kuanza Angolano)',
+  language: 'Idioma Oficial',
+  watermark_text: 'Texto da Marca de Água',
+  max_upload_mb_global: 'Tamanho Máximo de Upload (MB)',
+  storage_retention_days: 'Retenção de Armazenamento (Dias)',
+  terms_text: 'Termos e Condições de Utilização',
+  privacy_text: 'Política de Privacidade',
+  payment_bank_iban: 'IBAN / Conta Bancária para Transferências',
+  payment_multicaixa_entity: 'Dados Multicaixa Express',
+};
 
 type AdminTab =
   | 'dashboard'
@@ -182,8 +205,8 @@ export function AdminConsole() {
             ['Projectos Totais', overview.metrics.total_projects],
             ['Modelos Activos', overview.metrics.total_templates],
             ['Pagamentos Pendentes', overview.metrics.pending_payments],
-            ['Receita Aprovada', `${(Number(overview.metrics.approved_revenue || 0) / 100).toFixed(2)} €`],
-            ['Respostas RSVP', overview.metrics.total_rsvps],
+            ['Receita Aprovada', formatKwanza(Number(overview.metrics.approved_revenue || 0), 'AOA')],
+            ['Respostas de Presença', overview.metrics.total_rsvps],
             ['Ingressos Emitidos', overview.metrics.total_tickets],
           ].map(([label, val]) => (
             <div key={String(label)} className="bg-white border border-neutral-200 rounded-xl p-5">
@@ -415,7 +438,9 @@ export function AdminConsole() {
                   <tr key={String(t.id)} className="border-b border-neutral-100">
                     <td className="py-3 px-4 font-medium">{String(t.name)}</td>
                     <td className="py-3 px-4">{String(t.category_name)}</td>
-                    <td className="py-3 px-4 font-mono-tabular">{String(t.opening_type)}</td>
+                    <td className="py-3 px-4 font-mono-tabular">
+                      {OPENING_NAME_BY_TYPE[String(t.opening_type) as OpeningType] || String(t.opening_type)}
+                    </td>
                     <td className="py-3 px-4">
                       <button
                         type="button"
@@ -549,7 +574,9 @@ export function AdminConsole() {
                     <p className="font-medium">{String(p.name)}</p>
                     <p className="text-neutral-500">{String(p.description)}</p>
                   </td>
-                  <td className="py-3 px-4 font-mono-tabular">{String(p.kind)}</td>
+                  <td className="py-3 px-4 font-mono-tabular">
+                    {p.kind === 'opening' ? 'Abertura' : p.kind === 'scroll' ? 'Rolagem' : 'Ambiente'}
+                  </td>
                   <td className="py-3 px-4">
                     <select
                       value={String(p.min_plan_slug)}
@@ -558,14 +585,14 @@ export function AdminConsole() {
                           method: 'PATCH',
                           body: JSON.stringify({ minPlanSlug: e.target.value }),
                         });
-                        flash('Permissão do preset actualizada.');
+                        flash('Permissão do efeito actualizada.');
                         loadTab('animations');
                       }}
                       className="px-2 py-1 rounded border border-neutral-300 bg-white"
                     >
                       <option value="free">Gratuito</option>
                       <option value="premium">Premium</option>
-                      <option value="pro">Pro / Business</option>
+                      <option value="pro">Profissional / Empresarial</option>
                     </select>
                   </td>
                   <td className="py-3 px-4 text-right">
@@ -594,7 +621,7 @@ export function AdminConsole() {
       {tab === 'media' && (
         <div className="bg-white border border-neutral-200 rounded-2xl divide-y divide-neutral-100">
           {media.length === 0 ? (
-            <p className="p-6 text-xs text-neutral-500">Sem ficheiros armazenados no R2.</p>
+            <p className="p-6 text-xs text-neutral-500">Sem ficheiros armazenados na biblioteca.</p>
           ) : (
             media.map((m) => (
               <div key={String(m.id)} className="p-4 flex items-center justify-between text-xs">
@@ -657,7 +684,7 @@ export function AdminConsole() {
                       <p className="text-neutral-500">{String(p.user_email)}</p>
                     </td>
                     <td className="py-3 px-4 font-mono-tabular">
-                      {String(p.plan_name)} · {(Number(p.amount) / 100).toFixed(2)} {String(p.currency)}
+                      {String(p.plan_name)} · {formatKwanza(Number(p.amount || 0), String(p.currency || 'AOA'))}
                     </td>
                     <td className="py-3 px-4">
                       {p.proof_r2_key ? (
@@ -751,7 +778,15 @@ export function AdminConsole() {
                 <tr key={String(s.id)} className="border-b border-neutral-100">
                   <td className="py-3 px-4">{String(s.user_email)}</td>
                   <td className="py-3 px-4 font-medium">{String(s.plan_name)}</td>
-                  <td className="py-3 px-4">{String(s.status)}</td>
+                  <td className="py-3 px-4">
+                    {s.status === 'active'
+                      ? 'Activa'
+                      : s.status === 'suspended'
+                        ? 'Suspensa'
+                        : s.status === 'expired'
+                          ? 'Expirada'
+                          : 'Cancelada'}
+                  </td>
                   <td className="py-3 px-4 text-right space-x-2">
                     <button
                       type="button"
@@ -812,7 +847,9 @@ export function AdminConsole() {
         >
           {Object.entries(settings).map(([k, v]) => (
             <div key={k} className={k.endsWith('_text') ? 'sm:col-span-2' : ''}>
-              <label className="block text-xs font-medium text-neutral-600 mb-1">{k}</label>
+              <label className="block text-xs font-medium text-neutral-600 mb-1">
+                {SETTING_LABELS[k] || k}
+              </label>
               <input
                 type="text"
                 value={v}
@@ -897,7 +934,7 @@ export function AdminConsole() {
 
 function PlanEditorCard({ plan, onSaved }: { plan: Record<string, unknown>; onSaved: () => void }) {
   const [name, setName] = useState(String(plan.name));
-  const [price, setPrice] = useState(Number(plan.price_monthly || 0));
+  const [priceKz, setPriceKz] = useState(Math.round(Number(plan.price_monthly || 0) / 100));
   const [maxInv, setMaxInv] = useState(Number(plan.max_invitations || 2));
   const [maxStorage, setMaxStorage] = useState(Number(plan.max_storage_mb || 50));
   const [removeWm, setRemoveWm] = useState(Boolean(plan.remove_watermark));
@@ -910,7 +947,7 @@ function PlanEditorCard({ plan, onSaved }: { plan: Record<string, unknown>; onSa
           method: 'PATCH',
           body: JSON.stringify({
             name,
-            priceMonthly: Number(price),
+            priceMonthly: Math.max(0, Math.round(Number(priceKz) * 100)),
             maxInvitations: Number(maxInv),
             maxStorageMb: Number(maxStorage),
             removeWatermark: removeWm,
@@ -920,22 +957,24 @@ function PlanEditorCard({ plan, onSaved }: { plan: Record<string, unknown>; onSa
       }}
       className="bg-white border border-neutral-200 rounded-2xl p-5 space-y-3 text-xs"
     >
-      <p className="font-mono-tabular text-neutral-400">{String(plan.slug)}</p>
+      <p className="font-mono-tabular text-neutral-400">
+        {plan.slug === 'free' ? 'gratuito' : plan.slug === 'premium' ? 'premium' : 'profissional'}
+      </p>
       <div>
         <label className="block text-neutral-600 mb-1">Nome do Plano</label>
         <input type="text" value={name} onChange={(e) => setName(e.target.value)} className="w-full px-3 py-2 rounded-lg border border-neutral-300" />
       </div>
       <div>
-        <label className="block text-neutral-600 mb-1">Preço Mensal (cêntimos, ex.: 1900 = 19,00€)</label>
-        <input type="number" value={price} onChange={(e) => setPrice(Number(e.target.value))} className="w-full px-3 py-2 rounded-lg border border-neutral-300 font-mono-tabular" />
+        <label className="block text-neutral-600 mb-1">Preço Mensal (Kuanza Angolano - Kz, ex.: 15000)</label>
+        <input type="number" min={0} step={1} value={priceKz} onChange={(e) => setPriceKz(Number(e.target.value))} className="w-full px-3 py-2 rounded-lg border border-neutral-300 font-mono-tabular" />
       </div>
       <div className="grid grid-cols-2 gap-2">
         <div>
-          <label className="block text-neutral-600 mb-1">Max Convites</label>
+          <label className="block text-neutral-600 mb-1">Máx. Convites</label>
           <input type="number" value={maxInv} onChange={(e) => setMaxInv(Number(e.target.value))} className="w-full px-3 py-2 rounded-lg border border-neutral-300 font-mono-tabular" />
         </div>
         <div>
-          <label className="block text-neutral-600 mb-1">Max MB R2</label>
+          <label className="block text-neutral-600 mb-1">Armazenamento (MB)</label>
           <input type="number" value={maxStorage} onChange={(e) => setMaxStorage(Number(e.target.value))} className="w-full px-3 py-2 rounded-lg border border-neutral-300 font-mono-tabular" />
         </div>
       </div>

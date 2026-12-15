@@ -23,12 +23,16 @@ import {
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import {
   AMBIENT_EFFECTS,
+  AMBIENT_EFFECT_LABELS,
   OPENING_CATALOG,
   PHOTO_STYLES,
+  PHOTO_STYLE_LABELS,
   SCROLL_ANIMATIONS,
+  SCROLL_ANIMATION_LABELS,
   SECTION_TYPES,
   THEME_PRESETS,
   computeMonogram,
+  formatPortugueseDate,
   type AmbientEffectType,
   type DecorativeElement,
   type InvitationDocument,
@@ -63,13 +67,13 @@ const SECTION_LABELS: Record<SectionType, string> = {
   date: 'Data e Hora',
   countdown: 'Contagem Decrescente',
   location: 'Localização',
-  program: 'Programa',
-  gallery: 'Galeria de Fotos',
+  program: 'Programa do Horário',
+  gallery: 'Fotos do Local do Evento',
   video: 'Vídeo',
-  'dress-code': 'Dress Code',
+  'dress-code': 'Código de Vestuário',
   gifts: 'Lista de Presentes',
   contacts: 'Contactos & WhatsApp',
-  rsvp: 'Confirmação RSVP',
+  rsvp: 'Confirmação de Presença',
   'thank-you': 'Agradecimento',
   custom: 'Secção Personalizada',
 };
@@ -330,7 +334,7 @@ export function VisualEditor({ projectId, onBack, onDuplicated }: VisualEditorPr
         body: fd,
       });
       setMediaList((prev) => [res.item, ...prev]);
-      showToast('Ficheiro carregado para R2.');
+      showToast('Ficheiro carregado para a biblioteca multimédia.');
     } catch (err) {
       showToast(err instanceof Error ? err.message : 'Falha no upload.');
     } finally {
@@ -683,14 +687,14 @@ export function VisualEditor({ projectId, onBack, onDuplicated }: VisualEditorPr
                 <label className="flex flex-col items-center justify-center p-4 rounded-xl border border-dashed border-neutral-300 bg-neutral-50 hover:bg-neutral-100 cursor-pointer text-center">
                   <Upload className="w-5 h-5 text-[#C6A769] mb-1.5" />
                   <span className="text-xs font-semibold text-neutral-800">
-                    {uploading ? 'A enviar para R2...' : 'Carregar Foto, Vídeo ou Áudio'}
+                    {uploading ? 'A carregar ficheiro...' : 'Carregar Foto, Vídeo ou Áudio'}
                   </span>
                   <span className="text-[11px] text-neutral-500 mt-0.5">JPG, PNG, WebP, MP4, MP3</span>
                   <input type="file" className="hidden" onChange={handleMediaUpload} accept="image/*,video/mp4,video/webm,audio/*" />
                 </label>
 
                 <div className="space-y-2">
-                  <p className="text-xs font-semibold text-neutral-700">Biblioteca R2 ({mediaList.length})</p>
+                  <p className="text-xs font-semibold text-neutral-700">Biblioteca Multimédia ({mediaList.length})</p>
                   {mediaList.length === 0 ? (
                     <p className="text-xs text-neutral-500">Ainda não carregou ficheiros multimédia.</p>
                   ) : (
@@ -887,7 +891,7 @@ export function VisualEditor({ projectId, onBack, onDuplicated }: VisualEditorPr
                   >
                     {AMBIENT_EFFECTS.map((ef) => (
                       <option key={ef} value={ef}>
-                        {ef}
+                        {AMBIENT_EFFECT_LABELS[ef]}
                       </option>
                     ))}
                   </select>
@@ -919,7 +923,7 @@ export function VisualEditor({ projectId, onBack, onDuplicated }: VisualEditorPr
         <aside className="lg:col-span-3 bg-white border-l border-neutral-200 overflow-y-auto p-4 space-y-5 min-h-0">
           <div>
             <p className="text-[11px] font-mono-tabular text-neutral-400">
-              Secção seleccionada · {activeSection.type}
+              Secção seleccionada · {SECTION_LABELS[activeSection.type] || activeSection.type}
             </p>
             <h3 className="text-sm font-semibold text-[#111111] mt-0.5">{activeSection.title}</h3>
           </div>
@@ -1044,25 +1048,78 @@ export function VisualEditor({ projectId, onBack, onDuplicated }: VisualEditorPr
                 >
                   {PHOTO_STYLES.map((ps) => (
                     <option key={ps} value={ps}>
-                      {ps === 'fade-bottom'
-                        ? 'Degradê na Base'
-                        : ps === 'framed-gold'
-                          ? 'Moldura Dourada'
-                          : ps === 'polaroid'
-                            ? 'Polaroid Inclinada'
-                            : ps === 'oval-editorial'
-                              ? 'Arco / Oval Editorial'
-                              : 'Cinematográfico Amplo'}
+                      {PHOTO_STYLE_LABELS[ps]}
                     </option>
                   ))}
                 </select>
               </div>
             </div>
 
+            {(activeSection.type === 'countdown' || activeSection.type === 'date' || activeSection.type === 'hero') && (
+              <div className="p-3 rounded-xl border border-neutral-200 bg-[#FAF7F2] space-y-2.5">
+                <p className="text-xs font-semibold text-[#111111]">Data e Hora do Evento</p>
+                <div className="grid grid-cols-2 gap-2">
+                  <div>
+                    <label className="block text-[11px] text-neutral-600 mb-1">Data</label>
+                    <input
+                      type="date"
+                      value={doc.eventDetails.eventDate || ''}
+                      onChange={(e) => {
+                        const newDate = e.target.value;
+                        const timeVal = (doc.eventDetails.ceremonyTime || '17:00').slice(0, 5);
+                        updateDoc((prev) => ({
+                          ...prev,
+                          eventDetails: { ...prev.eventDetails, eventDate: newDate },
+                          sections: prev.sections.map((s) =>
+                            s.type === 'countdown'
+                              ? {
+                                  ...s,
+                                  subtitle: newDate ? `${formatPortugueseDate(newDate)} às ${timeVal}` : s.subtitle,
+                                  data: { ...s.data, targetDate: `${newDate}T${timeVal}:00` },
+                                }
+                              : s,
+                          ),
+                        }));
+                      }}
+                      className="w-full px-2.5 py-1.5 text-xs rounded-lg border border-neutral-300 bg-white font-mono-tabular"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-[11px] text-neutral-600 mb-1">Hora</label>
+                    <input
+                      type="time"
+                      value={(doc.eventDetails.ceremonyTime || '17:00').slice(0, 5)}
+                      onChange={(e) => {
+                        const newTime = e.target.value || '17:00';
+                        const dateVal = doc.eventDetails.eventDate || '2026-09-19';
+                        updateDoc((prev) => ({
+                          ...prev,
+                          eventDetails: { ...prev.eventDetails, ceremonyTime: newTime },
+                          sections: prev.sections.map((s) =>
+                            s.type === 'countdown'
+                              ? {
+                                  ...s,
+                                  subtitle: `${formatPortugueseDate(dateVal)} às ${newTime}`,
+                                  data: { ...s.data, targetDate: `${dateVal}T${newTime}:00` },
+                                }
+                              : s,
+                          ),
+                        }));
+                      }}
+                      className="w-full px-2.5 py-1.5 text-xs rounded-lg border border-neutral-300 bg-white font-mono-tabular"
+                    />
+                  </div>
+                </div>
+                <p className="text-[10px] text-neutral-500">
+                  A contagem decrescente calcula automaticamente com base nesta data e hora.
+                </p>
+              </div>
+            )}
+
             {activeSection.type === 'gallery' && (
               <div className="p-3 rounded-xl border border-neutral-200 space-y-2.5">
                 <div className="flex items-center justify-between">
-                  <p className="text-xs font-semibold text-[#111111]">Fotos da Galeria</p>
+                  <p className="text-xs font-semibold text-[#111111]">Fotos do Local do Evento</p>
                   <label className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md border border-neutral-300 text-[11px] font-medium cursor-pointer hover:bg-neutral-50">
                     <Plus className="w-3 h-3" />
                     <span>Adicionar</span>
@@ -1133,7 +1190,7 @@ export function VisualEditor({ projectId, onBack, onDuplicated }: VisualEditorPr
             {activeSection.type === 'program' && (
               <div className="p-3 rounded-xl border border-neutral-200 space-y-2">
                 <div className="flex items-center justify-between">
-                  <p className="text-xs font-semibold text-[#111111]">Itens do Programa</p>
+                  <p className="text-xs font-semibold text-[#111111]">Programa do Horário</p>
                   <button
                     type="button"
                     onClick={() => {
@@ -1147,7 +1204,7 @@ export function VisualEditor({ projectId, onBack, onDuplicated }: VisualEditorPr
                     className="inline-flex items-center gap-1 px-2 py-1 rounded border border-neutral-300 text-[11px]"
                   >
                     <Plus className="w-3 h-3" />
-                    <span>Momento</span>
+                    <span>Horário</span>
                   </button>
                 </div>
                 {(Array.isArray(activeSection.data?.items)
@@ -1350,7 +1407,7 @@ export function VisualEditor({ projectId, onBack, onDuplicated }: VisualEditorPr
               >
                 {SCROLL_ANIMATIONS.map((a) => (
                   <option key={a} value={a}>
-                    {a}
+                    {SCROLL_ANIMATION_LABELS[a]}
                   </option>
                 ))}
               </select>
@@ -1488,7 +1545,7 @@ export function VisualEditor({ projectId, onBack, onDuplicated }: VisualEditorPr
             )}
 
             <div>
-              <label className="block text-xs font-medium text-neutral-700 mb-1">Título para WhatsApp (Open Graph)</label>
+              <label className="block text-xs font-medium text-neutral-700 mb-1">Título de Partilha para WhatsApp</label>
               <input
                 type="text"
                 value={pubOgTitle}

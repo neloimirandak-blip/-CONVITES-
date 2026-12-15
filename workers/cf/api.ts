@@ -1555,8 +1555,8 @@ export async function handleApiRequest(request: Request, env: Env): Promise<Resp
         venueAddress: z.string().min(2).max(200),
         eventDate: z.string().min(4),
         capacity: z.number().int().min(1).max(100000).default(200),
-        vipPrice: z.number().int().min(0).default(5000),
-        normalPrice: z.number().int().min(0).default(2000),
+        vipPrice: z.number().int().min(0).default(1500000),
+        normalPrice: z.number().int().min(0).default(500000),
       })
       .safeParse(await readJson(request));
     if (!parsed.success) return json({ error: 'Dados do evento inválidos.' }, 400);
@@ -1577,12 +1577,12 @@ export async function handleApiRequest(request: Request, env: Env): Promise<Resp
         parsed.data.capacity,
       ),
       env.DB.prepare(
-        `INSERT INTO ticket_categories (id, event_id, name, tier, price, quota, perks)
-         VALUES (?, ?, 'Ingresso Normal', 'Normal', ?, ?, 'Acesso geral ao evento')`,
+        `INSERT INTO ticket_categories (id, event_id, name, tier, price, currency, quota, perks)
+         VALUES (?, ?, 'Ingresso Normal', 'Normal', ?, 'AOA', ?, 'Acesso geral ao evento')`,
       ).bind(crypto.randomUUID(), eventId, parsed.data.normalPrice, Math.ceil(parsed.data.capacity * 0.7)),
       env.DB.prepare(
-        `INSERT INTO ticket_categories (id, event_id, name, tier, price, quota, perks)
-         VALUES (?, ?, 'Ingresso VIP', 'VIP', ?, ?, 'Acesso prioritário, área reservada e cocktail')`,
+        `INSERT INTO ticket_categories (id, event_id, name, tier, price, currency, quota, perks)
+         VALUES (?, ?, 'Ingresso VIP', 'VIP', ?, 'AOA', ?, 'Acesso prioritário e área reservada')`,
       ).bind(crypto.randomUUID(), eventId, parsed.data.vipPrice, Math.floor(parsed.data.capacity * 0.3)),
     ]);
     await logActivity(env, authUser.id, 'event_created', 'event', eventId, { title: parsed.data.title });

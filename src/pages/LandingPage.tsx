@@ -1,7 +1,7 @@
 import { ArrowRight, ExternalLink, ShieldCheck, X } from 'lucide-react';
 import React, { useEffect, useState } from 'react';
 import { useAuth } from '../features/authentication/AuthContext.tsx';
-import { EVENT_CATEGORIES, OPENING_CATALOG } from '../schemas/invitation.ts';
+import { EVENT_CATEGORIES, OPENING_CATALOG, formatKwanza } from '../schemas/invitation.ts';
 import { apiFetch } from '../services/api.ts';
 
 interface LandingPageProps {
@@ -390,7 +390,7 @@ export function LandingPage({ onEnterApp, onOpenPublicSlug }: LandingPageProps) 
                   </p>
                   <h3 className="font-display text-2xl font-semibold mt-1">{String(pl.name)}</h3>
                   <p className="font-mono-tabular text-3xl font-semibold mt-3">
-                    {Number(pl.price_monthly) === 0 ? 'Gratuito' : `${(Number(pl.price_monthly) / 100).toFixed(2)} €`}
+                    {formatKwanza(Number(pl.price_monthly || 0), String(pl.currency || 'AOA'))}
                     {Number(pl.price_monthly) > 0 && <span className="text-xs text-neutral-500 font-normal"> / mês</span>}
                   </p>
                   <ul className="mt-5 space-y-2 text-xs text-neutral-600">
@@ -415,7 +415,7 @@ export function LandingPage({ onEnterApp, onOpenPublicSlug }: LandingPageProps) 
       <footer className="border-t border-neutral-200 bg-white py-8">
         <div className="max-w-6xl mx-auto px-6 flex flex-wrap items-center justify-between gap-4 text-xs text-neutral-500">
           <span>INVITTA STUDIO — Plataforma de Convites Digitais Cinematográficos</span>
-          <span>Arquitectura Cloudflare D1 · R2 · KV · Workers</span>
+          <span>Pagamentos em Kuanza Angolano (Kz) · Tecnologia Cloudflare</span>
         </div>
       </footer>
 
@@ -493,7 +493,7 @@ export function LandingPage({ onEnterApp, onOpenPublicSlug }: LandingPageProps) 
                         type="tel"
                         value={phone}
                         onChange={(e) => setPhone(e.target.value)}
-                        placeholder="+351 912 345 678"
+                        placeholder="+244 923 456 789"
                         className="w-full px-3.5 py-2.5 rounded-lg border border-neutral-300"
                       />
                     </div>

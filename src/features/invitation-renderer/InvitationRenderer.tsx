@@ -15,7 +15,13 @@ import {
 } from 'lucide-react';
 import QRCode from 'qrcode';
 import React, { useEffect, useRef, useState } from 'react';
-import { safeCssUrl, type InvitationDocument, type InvitationSection } from '../../schemas/invitation.ts';
+import {
+  OPENING_NAME_BY_TYPE,
+  formatPortugueseDate,
+  safeCssUrl,
+  type InvitationDocument,
+  type InvitationSection,
+} from '../../schemas/invitation.ts';
 import { apiFetch } from '../../services/api.ts';
 import { AmbientOverlay } from './AmbientOverlay.tsx';
 import { DecorativeArt } from './DecorativeArt.tsx';
@@ -189,18 +195,74 @@ function BidirectionalSection({
   );
 }
 
+function resolveCountdownTarget(doc: InvitationDocument, section: InvitationSection): string {
+  const rawDate = doc.eventDetails?.eventDate?.trim() || '';
+  const rawTime = doc.eventDetails?.ceremonyTime?.trim() || '';
+  if (/^\d{4}-\d{2}-\d{2}$/.test(rawDate)) {
+    const cleanTime = /^\d{2}:\d{2}/.test(rawTime) ? rawTime.slice(0, 5) : '17:00';
+    return `${rawDate}T${cleanTime}:00`;
+  }
+  if (typeof section.data?.targetDate === 'string' && section.data.targetDate.trim()) {
+    return section.data.targetDate.trim();
+  }
+  return '2026-09-19T17:00:00';
+}
+
+function normalizeSectionForDisplay(doc: InvitationDocument, section: InvitationSection): InvitationSection {
+  const venue = doc.eventDetails?.ceremonyVenue?.trim() || '';
+  let { title, subtitle, body } = section;
+
+  if (section.type === 'hero' && subtitle && /^save the date/i.test(subtitle)) {
+    subtitle = subtitle.replace(/^save the date/i, 'Guarde Esta Data');
+  }
+  if (section.type === 'program' && title === 'Programa do Evento') {
+    title = 'Programa do Horário';
+  }
+  if (section.type === 'dress-code' && title === 'Dress Code & Presentes') {
+    title = 'Código de Vestuário & Presentes';
+  }
+  if (section.type === 'rsvp' && subtitle && /^rsvp online/i.test(subtitle)) {
+    subtitle = subtitle.replace(/^rsvp online/i, 'Confirmação Online');
+  }
+  if (section.type === 'gallery') {
+    if (title === 'Galeria Visual') {
+      title = 'Fotos do Local do Evento';
+    }
+    if (!subtitle || /^momentos de\b/i.test(subtitle.trim())) {
+      subtitle = venue ? `Espaço da Celebração · ${venue}` : 'Local do Evento';
+    }
+    if (
+      !body ||
+      /adicione ou substitua fotografias da sua biblioteca multimédia/i.test(body)
+    ) {
+      body = 'Conheça os ambientes e detalhes do espaço preparado para receber este momento especial.';
+    }
+  }
+
+  if (title === section.title && subtitle === section.subtitle && body === section.body) {
+    return section;
+  }
+  return { ...section, title, subtitle, body };
+}
+
 function CountdownBlock({ targetDate, accent }: { targetDate: string; accent: string }) {
-  const [remaining, setRemaining] = useState({ days: 0, hours: 0, minutes: 0, seconds: 0 });
+  const [remaining, setRemaining] = useState({ days: 0, hours: 0, minutes: 0, seconds: 0, reached: false });
 
   useEffect(() => {
     const compute = () => {
       const target = new Date(targetDate).getTime();
-      const diff = Math.max(0, (Number.isNaN(target) ? Date.now() + 86400000 * 30 : target) - Date.now());
+      const targetMs = Number.isNaN(target) ? Date.now() + 86400000 * 30 : target;
+      const diff = targetMs - Date.now();
+      if (diff <= 0) {
+        setRemaining({ days: 0, hours: 0, minutes: 0, seconds: 0, reached: true });
+        return;
+      }
       setRemaining({
         days: Math.floor(diff / (1000 * 60 * 60 * 24)),
         hours: Math.floor((diff / (1000 * 60 * 60)) % 24),
         minutes: Math.floor((diff / (1000 * 60)) % 60),
         seconds: Math.floor((diff / 1000) % 60),
+        reached: false,
       });
     };
     compute();
@@ -216,19 +278,26 @@ function CountdownBlock({ targetDate, accent }: { targetDate: string; accent: st
   ];
 
   return (
-    <div className="grid grid-cols-4 gap-3 sm:gap-4 mt-6 max-w-md mx-auto">
-      {units.map((u) => (
-        <div
-          key={u.label}
-          className="rounded-xl border py-4 px-2 text-center"
-          style={{ borderColor: `${accent}44`, backgroundColor: 'rgba(255,255,255,0.45)' }}
-        >
-          <div className="font-mono-tabular text-2xl sm:text-3xl font-semibold">
-            {String(u.val).padStart(2, '0')}
+    <div className="mt-6 space-y-3">
+      <div className="grid grid-cols-4 gap-3 sm:gap-4 max-w-md mx-auto">
+        {units.map((u) => (
+          <div
+            key={u.label}
+            className="rounded-xl border py-4 px-2 text-center"
+            style={{ borderColor: `${accent}44`, backgroundColor: 'rgba(255,255,255,0.45)' }}
+          >
+            <div className="font-mono-tabular text-2xl sm:text-3xl font-semibold">
+              {String(u.val).padStart(2, '0')}
+            </div>
+            <div className="text-[11px] uppercase tracking-widest opacity-70 mt-1">{u.label}</div>
           </div>
-          <div className="text-[11px] uppercase tracking-widest opacity-70 mt-1">{u.label}</div>
-        </div>
-      ))}
+        ))}
+      </div>
+      {remaining.reached && (
+        <p className="text-xs font-semibold uppercase tracking-[0.2em]" style={{ color: accent }}>
+          Chegou o grande dia!
+        </p>
+      )}
     </div>
   );
 }
@@ -427,6 +496,39 @@ export function InvitationRenderer({
         </>
       )}
 
+      {/* Large Diagonal Watermark Overlay when active */}
+      {opened && doc.showWatermark && (
+        <div
+          aria-hidden="true"
+          className={`${
+            contained ? 'sticky top-0 h-0 overflow-visible' : 'fixed inset-0'
+          } pointer-events-none select-none z-30 flex items-center justify-center`}
+        >
+          <div
+            className={`${
+              contained ? 'mt-56' : ''
+            } -rotate-18 text-center px-6 py-3 border-2 rounded-2xl backdrop-blur-[1px]`}
+            style={{
+              borderColor: `${doc.theme.accent}45`,
+              backgroundColor: 'rgba(255,255,255,0.12)',
+            }}
+          >
+            <p
+              className="font-display text-4xl sm:text-6xl font-bold uppercase tracking-[0.22em] leading-none"
+              style={{ color: doc.theme.accent, opacity: 0.34 }}
+            >
+              INVITTA STUDIO
+            </p>
+            <p
+              className="text-[11px] sm:text-xs font-semibold uppercase tracking-[0.36em] mt-1.5"
+              style={{ color: doc.theme.text, opacity: 0.38 }}
+            >
+              MARCA DE ÁGUA · CONVITE DIGITAL
+            </p>
+          </div>
+        </div>
+      )}
+
       {/* Replay Opening Trigger in Preview / Wizard Mode */}
       {(isPreview || contained) && opened && (
         <div className="sticky top-2 z-30 flex justify-center pointer-events-none h-0 overflow-visible">
@@ -439,13 +541,14 @@ export function InvitationRenderer({
             className="pointer-events-auto inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-[11px] font-medium shadow-md border bg-white/95 text-[#111111] border-[#E5E0D5] hover:bg-[#FAF7F2] h-8"
           >
             <Sparkles className="w-3 h-3 text-[#C6A769]" />
-            <span>Rever Abertura ({doc.opening.type})</span>
+            <span>Rever Abertura ({OPENING_NAME_BY_TYPE[doc.opening.type] || doc.opening.type})</span>
           </button>
         </div>
       )}
 
       <div className="relative z-20">
-        {visibleSections.map((section, idx) => {
+        {visibleSections.map((rawSection, idx) => {
+          const section = normalizeSectionForDisplay(doc, rawSection);
           const alignClass =
             section.textAlign === 'left' ? 'text-left' : section.textAlign === 'right' ? 'text-right' : 'text-center';
           const titleSizeClass =
@@ -660,7 +763,7 @@ export function InvitationRenderer({
                 {/* Section-Specific Modules */}
                 {section.type === 'countdown' && (
                   <CountdownBlock
-                    targetDate={String(section.data?.targetDate || `${doc.eventDetails.eventDate || '2026-09-19'}T17:00:00`)}
+                    targetDate={resolveCountdownTarget(doc, section)}
                     accent={section.accentColor}
                   />
                 )}
@@ -669,7 +772,9 @@ export function InvitationRenderer({
                   <div className="mt-6 inline-flex flex-wrap items-center justify-center gap-6 px-6 py-4 rounded-xl border" style={{ borderColor: `${section.accentColor}44` }}>
                     <div className="flex items-center gap-2 text-sm">
                       <Calendar className="w-4 h-4" style={{ color: section.accentColor }} />
-                      <span className="font-mono-tabular">{doc.eventDetails.eventDate || '2026-09-19'}</span>
+                      <span className="font-mono-tabular">
+                        {formatPortugueseDate(doc.eventDetails.eventDate) || '19 de Setembro de 2026'}
+                      </span>
                     </div>
                     <div className="flex items-center gap-2 text-sm">
                       <Clock className="w-4 h-4" style={{ color: section.accentColor }} />
@@ -755,7 +860,7 @@ export function InvitationRenderer({
                         className="rounded-xl border border-dashed py-8 px-4 text-xs opacity-65"
                         style={{ borderColor: `${section.accentColor}55` }}
                       >
-                        Galeria preparada para fotografias da sua Biblioteca Multimédia.
+                        Espaço reservado para fotografias do local do evento.
                       </div>
                     )}
                   </div>
@@ -919,8 +1024,23 @@ export function InvitationRenderer({
         })}
 
         {doc.showWatermark && (
-          <footer className="py-6 text-center text-xs opacity-60 border-t" style={{ borderColor: `${doc.theme.accent}22` }}>
-            Criado com INVITTA STUDIO
+          <footer
+            className="py-14 px-6 text-center border-t-2 select-none"
+            style={{
+              borderColor: `${doc.theme.accent}55`,
+              backgroundColor: doc.theme.background,
+              color: doc.theme.text,
+            }}
+          >
+            <p className="text-xs uppercase tracking-[0.35em] opacity-70 mb-2">
+              Convite Digital Criado Com
+            </p>
+            <p
+              className="font-display text-4xl sm:text-6xl font-bold tracking-[0.2em] uppercase leading-tight"
+              style={{ color: doc.theme.accent }}
+            >
+              INVITTA STUDIO
+            </p>
           </footer>
         )}
       </div>

@@ -26,7 +26,13 @@ import {
 } from 'lucide-react';
 import QRCode from 'qrcode';
 import React, { useCallback, useEffect, useState } from 'react';
-import { EVENT_CATEGORIES } from '../../schemas/invitation.ts';
+import {
+  CATEGORY_NAME_BY_SLUG,
+  EVENT_CATEGORIES,
+  OPENING_NAME_BY_TYPE,
+  formatKwanza,
+  type OpeningType,
+} from '../../schemas/invitation.ts';
 import { apiFetch } from '../../services/api.ts';
 import { AdminConsole } from '../administration/AdminConsole.tsx';
 import { useAuth } from '../authentication/AuthContext.tsx';
@@ -460,7 +466,7 @@ export function UserDashboard({ onNavigateHome }: { onNavigateHome: () => void }
                   <div key={String(p.id)} className="bg-white border border-neutral-200 rounded-2xl p-5 flex flex-col justify-between gap-4">
                     <div>
                       <div className="flex items-center justify-between gap-2 text-xs text-neutral-500">
-                        <span>{String(p.category_slug)}</span>
+                        <span>{CATEGORY_NAME_BY_SLUG[String(p.category_slug)] || String(p.category_slug)}</span>
                         <span className="font-mono-tabular">
                           {p.status === 'published' ? 'Publicado' : 'Rascunho'} · v{Number(p.version || 1)}
                         </span>
@@ -631,7 +637,7 @@ export function UserDashboard({ onNavigateHome }: { onNavigateHome: () => void }
                         <div className="space-y-2">
                           <p className="text-xs text-neutral-600">{String(t.description)}</p>
                           <p className="text-[11px] text-neutral-400 font-mono-tabular">
-                            {String(t.style_tag)} · {String(t.opening_type)}
+                            {String(t.style_tag)} · {OPENING_NAME_BY_TYPE[t.opening_type as OpeningType] || String(t.opening_type)}
                           </p>
                         </div>
                         <button
@@ -657,7 +663,7 @@ export function UserDashboard({ onNavigateHome }: { onNavigateHome: () => void }
           <div className="space-y-6">
             <div className="flex flex-wrap items-center justify-between gap-4">
               <div>
-                <h2 className="font-display text-3xl font-semibold text-[#111111]">Biblioteca Multimédia (R2)</h2>
+                <h2 className="font-display text-3xl font-semibold text-[#111111]">Biblioteca Multimédia</h2>
                 <p className="text-sm text-neutral-600 mt-1">
                   Armazenamento utilizado: {storageMb} MB de {maxStorageMb} MB disponíveis no plano {user?.plan?.name}.
                 </p>
@@ -1024,7 +1030,7 @@ export function UserDashboard({ onNavigateHome }: { onNavigateHome: () => void }
                     <th className="py-3 px-4 font-medium">Estado</th>
                     <th className="py-3 px-4 font-medium text-right">Visualizações</th>
                     <th className="py-3 px-4 font-medium text-right">Confirmados</th>
-                    <th className="py-3 px-4 font-medium text-right">Total RSVP</th>
+                    <th className="py-3 px-4 font-medium text-right">Total Confirmações</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -1090,7 +1096,7 @@ export function UserDashboard({ onNavigateHome }: { onNavigateHome: () => void }
                       </p>
                       <h3 className="font-display text-2xl font-semibold text-[#111111] mt-1">{String(pl.name)}</h3>
                       <p className="font-mono-tabular text-3xl font-semibold text-[#111111] mt-3">
-                        {Number(pl.price_monthly) === 0 ? 'Gratuito' : `${(Number(pl.price_monthly) / 100).toFixed(2)} €`}
+                        {formatKwanza(Number(pl.price_monthly || 0), String(pl.currency || 'AOA'))}
                         {Number(pl.price_monthly) > 0 && <span className="text-xs text-neutral-500 font-normal"> / mês</span>}
                       </p>
                       <ul className="mt-4 space-y-2 text-xs text-neutral-600">
@@ -1156,7 +1162,7 @@ export function UserDashboard({ onNavigateHome }: { onNavigateHome: () => void }
                       <tr key={String(pay.id)} className="border-b border-neutral-100">
                         <td className="py-3 px-4 font-mono-tabular font-medium">{String(pay.reference_code)}</td>
                         <td className="py-3 px-4">{String(pay.plan_name)}</td>
-                        <td className="py-3 px-4 font-mono-tabular">{(Number(pay.amount) / 100).toFixed(2)} {String(pay.currency)}</td>
+                        <td className="py-3 px-4 font-mono-tabular">{formatKwanza(Number(pay.amount || 0), String(pay.currency || 'AOA'))}</td>
                         <td className="py-3 px-4 font-medium">{String(pay.status)}</td>
                         <td className="py-3 px-4 text-right">
                           {pay.proof_r2_key ? (

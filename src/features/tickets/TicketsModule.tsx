@@ -11,6 +11,7 @@ import {
 } from 'lucide-react';
 import QRCode from 'qrcode';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
+import { formatKwanza } from '../../schemas/invitation.ts';
 import { apiFetch } from '../../services/api.ts';
 
 interface TicketCategory {
@@ -367,7 +368,7 @@ export function TicketsModule() {
                   >
                     {currentEvent.categories.map((c) => (
                       <option key={c.id} value={c.id}>
-                        {c.name} ({c.tier})
+                        {c.name} ({c.tier}) — {formatKwanza(Number(c.price || 0), 'AOA')}
                       </option>
                     ))}
                   </select>

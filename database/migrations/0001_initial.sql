@@ -39,7 +39,7 @@ CREATE TABLE IF NOT EXISTS user_profiles (
   company_name TEXT,
   avatar_r2_key TEXT,
   preferred_language TEXT NOT NULL DEFAULT 'pt-PT',
-  timezone TEXT NOT NULL DEFAULT 'Europe/Lisbon',
+  timezone TEXT NOT NULL DEFAULT 'Africa/Luanda',
   updated_at TEXT NOT NULL DEFAULT (datetime('now'))
 );
 
@@ -49,7 +49,7 @@ CREATE TABLE IF NOT EXISTS plans (
   name TEXT NOT NULL,
   tagline TEXT NOT NULL,
   price_monthly INTEGER NOT NULL DEFAULT 0,
-  currency TEXT NOT NULL DEFAULT 'EUR',
+  currency TEXT NOT NULL DEFAULT 'AOA',
   max_invitations INTEGER NOT NULL DEFAULT 2,
   max_storage_mb INTEGER NOT NULL DEFAULT 50,
   max_file_size_mb INTEGER NOT NULL DEFAULT 5,
@@ -87,7 +87,7 @@ CREATE TABLE IF NOT EXISTS payments (
   user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
   plan_id TEXT NOT NULL REFERENCES plans(id),
   amount INTEGER NOT NULL,
-  currency TEXT NOT NULL DEFAULT 'EUR',
+  currency TEXT NOT NULL DEFAULT 'AOA',
   method TEXT NOT NULL CHECK (method IN ('bank_transfer', 'multicaixa_express', 'card', 'other')),
   reference_code TEXT NOT NULL,
   idempotency_key TEXT NOT NULL UNIQUE,
@@ -309,7 +309,7 @@ CREATE TABLE IF NOT EXISTS ticket_categories (
   name TEXT NOT NULL,
   tier TEXT NOT NULL DEFAULT 'Normal' CHECK (tier IN ('Normal', 'VIP', 'Backstage', 'Convite')),
   price INTEGER NOT NULL DEFAULT 0,
-  currency TEXT NOT NULL DEFAULT 'EUR',
+  currency TEXT NOT NULL DEFAULT 'AOA',
   quota INTEGER NOT NULL DEFAULT 100,
   issued_count INTEGER NOT NULL DEFAULT 0,
   perks TEXT,

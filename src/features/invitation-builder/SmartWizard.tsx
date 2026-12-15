@@ -2,9 +2,11 @@ import {
   ArrowLeft,
   ArrowRight,
   Check,
+  Clock,
   Eye,
   Image as ImageIcon,
   Monitor,
+  Plus,
   Smartphone,
   Sparkles,
   Trash2,
@@ -13,17 +15,22 @@ import {
 } from 'lucide-react';
 import React, { useEffect, useRef, useState } from 'react';
 import {
-  PHOTO_STYLES,
-  buildDefaultInvitation,
+  AMBIENT_EFFECT_LABELS,
   EVENT_CATEGORIES,
   OPENING_CATALOG,
+  OPENING_NAME_BY_TYPE,
+  PHOTO_STYLES,
+  PHOTO_STYLE_LABELS,
   SCROLL_ANIMATIONS,
+  SCROLL_ANIMATION_LABELS,
   THEME_PRESETS,
+  buildDefaultInvitation,
   getPrimaryNameKey,
   type AmbientEffectType,
   type InvitationDocument,
   type OpeningType,
   type PhotoStyle,
+  type ProgramItem,
   type ScrollAnimationType,
 } from '../../schemas/invitation.ts';
 import { apiFetch } from '../../services/api.ts';
@@ -62,13 +69,22 @@ const STEP_TITLES = [
   'Guardar e publicar',
 ];
 
-const PHOTO_STYLE_LABELS: Record<PhotoStyle, string> = {
-  'fade-bottom': 'Degradê Suave na Base',
-  'framed-gold': 'Moldura Dourada Editorial',
-  polaroid: 'Polaroid Inclinada',
-  'oval-editorial': 'Arco / Oval Clássico',
-  'full-cinematic': 'Cinematográfico Amplo',
-};
+function defaultProgramForCategory(catSlug: string, baseTime = '17:00'): ProgramItem[] {
+  if (catSlug === 'defesas-academicas') {
+    return [
+      { time: baseTime || '14:30', title: 'Abertura da Sessão pelo Presidente do Júri' },
+      { time: '15:00', title: 'Apresentação Oral do Candidato (25 min)' },
+      { time: '15:30', title: 'Arguição e Debate Académico' },
+      { time: '16:30', title: 'Deliberação e Proclamação dos Resultados' },
+    ];
+  }
+  return [
+    { time: baseTime || '17:00', title: 'Recepção de Boas-Vindas' },
+    { time: '18:00', title: 'Momento Principal & Brinde' },
+    { time: '20:00', title: 'Jantar de Celebração' },
+    { time: '22:30', title: 'Música e Festa' },
+  ];
+}
 
 function parsePaletteMeta(tpl: TemplateItem): {
   background: string;
@@ -107,6 +123,8 @@ export function SmartWizard({ initialTemplateId, onCreated, onCancel }: SmartWiz
   const [heroPhotoUrl, setHeroPhotoUrl] = useState('');
   const [photoStyle, setPhotoStyle] = useState<PhotoStyle>('fade-bottom');
   const [galleryUrls, setGalleryUrls] = useState<string[]>([]);
+  const [programItems, setProgramItems] = useState<ProgramItem[]>(() => defaultProgramForCategory('casamentos', '16:00'));
+  const [programManuallyEdited, setProgramManuallyEdited] = useState(false);
   const [uploadingPhoto, setUploadingPhoto] = useState(false);
   const [selectedOpening, setSelectedOpening] = useState<OpeningType>('double-doors');
   const [scrollAnim, setScrollAnim] = useState<ScrollAnimationType>('fade-up');
@@ -140,6 +158,14 @@ export function SmartWizard({ initialTemplateId, onCreated, onCancel }: SmartWiz
       const galSec = parsed.sections?.find((s) => s.type === 'gallery');
       if (Array.isArray(galSec?.data?.images)) {
         setGalleryUrls(galSec.data.images as string[]);
+      }
+      const progSec = parsed.sections?.find((s) => s.type === 'program');
+      if (!programManuallyEdited) {
+        if (Array.isArray(progSec?.data?.items) && progSec.data.items.length > 0) {
+          setProgramItems(progSec.data.items as ProgramItem[]);
+        } else {
+          setProgramItems(defaultProgramForCategory(tpl.category_slug, parsed.eventDetails?.ceremonyTime));
+        }
       }
       if (!titleManuallyEdited && parsed.title) {
         setTitle(parsed.title);
@@ -262,6 +288,7 @@ export function SmartWizard({ initialTemplateId, onCreated, onCancel }: SmartWiz
         galleryUrls: resolvedGallery,
         photoStyle,
         ambientEffect,
+        programItems: programItems.filter((it) => it.time.trim() || it.title.trim()),
       },
     );
     doc.sections = doc.sections.map((sec, idx) => {
@@ -281,7 +308,7 @@ export function SmartWizard({ initialTemplateId, onCreated, onCancel }: SmartWiz
     if (step === 7) {
       setPreviewDoc(buildCurrentDoc());
     }
-  }, [step, title, formDetails, selectedCategory, selectedOpening, themeId, scrollAnim, ambientEffect, animSpeed, heroPhotoUrl, photoStyle, galleryUrls, customMessage]);
+  }, [step, title, formDetails, selectedCategory, selectedOpening, themeId, scrollAnim, ambientEffect, animSpeed, heroPhotoUrl, photoStyle, galleryUrls, programItems, customMessage]);
 
   const handleFinish = async (openEditor: boolean) => {
     setError(null);
@@ -378,6 +405,9 @@ export function SmartWizard({ initialTemplateId, onCreated, onCancel }: SmartWiz
                       setSelectedCategory(cat.slug);
                       setSelectedOpening(cat.defaultOpening);
                       setThemeId(cat.defaultThemeId);
+                      if (!programManuallyEdited) {
+                        setProgramItems(defaultProgramForCategory(cat.slug, formDetails.ceremonyTime));
+                      }
                       setStep(2);
                     }}
                     className={`text-left p-4 rounded-xl border transition-all ${
@@ -492,7 +522,7 @@ export function SmartWizard({ initialTemplateId, onCreated, onCancel }: SmartWiz
                       <p className="text-xs text-neutral-600 line-clamp-2">{tpl.description}</p>
                       <div className="flex items-center justify-between mt-3 pt-2 border-t border-neutral-100">
                         <span className="text-[11px] text-neutral-400 font-mono-tabular truncate">
-                          {tpl.category_name} · {tpl.opening_type}
+                          {tpl.category_name} · {OPENING_NAME_BY_TYPE[tpl.opening_type] || tpl.opening_type}
                         </span>
                         <span
                           className="w-4 h-4 rounded-full border border-neutral-300 shrink-0"
@@ -516,7 +546,7 @@ export function SmartWizard({ initialTemplateId, onCreated, onCancel }: SmartWiz
                   Informações & Fotografias — {categoryMeta.name}
                 </h3>
                 <p className="text-sm text-neutral-600 mt-1">
-                  Personalize todos os textos, carregue ou substitua a fotografia de capa e monte a galeria do convite.
+                  Personalize todos os textos, a fotografia de capa, o programa do horário e as fotos do local do evento.
                 </p>
               </div>
               <button
@@ -535,10 +565,10 @@ export function SmartWizard({ initialTemplateId, onCreated, onCancel }: SmartWiz
                 <div>
                   <h4 className="text-sm font-semibold text-[#111111] flex items-center gap-2">
                     <ImageIcon className="w-4 h-4 text-[#C6A769]" />
-                    <span>Formulário de Fotografias do Convite</span>
+                    <span>Fotografia de Capa & Fotos do Local do Evento</span>
                   </h4>
                   <p className="text-xs text-neutral-600 mt-0.5">
-                    Carregue a sua própria foto ou mantenha/ajuste o estilo de moldura e degradê.
+                    Carregue a foto principal do convite e adicione fotografias do local do evento para exibir aos convidados.
                   </p>
                 </div>
                 {uploadingPhoto && (
@@ -589,7 +619,7 @@ export function SmartWizard({ initialTemplateId, onCreated, onCancel }: SmartWiz
                     </label>
                     <label className="inline-flex items-center gap-2 px-4 py-2 rounded-lg border border-neutral-300 bg-white text-xs font-semibold text-[#111111] cursor-pointer hover:bg-neutral-50">
                       <Upload className="w-3.5 h-3.5 text-[#8E6F36]" />
-                      <span>Adicionar Fotos à Galeria</span>
+                      <span>Adicionar Fotos do Local do Evento</span>
                       <input
                         type="file"
                         multiple
@@ -636,7 +666,7 @@ export function SmartWizard({ initialTemplateId, onCreated, onCancel }: SmartWiz
               {galleryUrls.length > 0 && (
                 <div className="pt-3 border-t border-neutral-200/80 space-y-2">
                   <p className="text-[11px] font-medium text-neutral-700">
-                    Fotografias na Galeria ({galleryUrls.length})
+                    Fotografias do Local do Evento ({galleryUrls.length})
                   </p>
                   <div className="flex flex-wrap gap-2">
                     {galleryUrls.map((url, idx) => (
@@ -689,6 +719,11 @@ export function SmartWizard({ initialTemplateId, onCreated, onCancel }: SmartWiz
               {categoryMeta.fields.map((field) => {
                 const handleFieldChange = (val: string) => {
                   userEditedFieldsRef.current.add(field.key);
+                  if (field.key === 'ceremonyTime' && !programManuallyEdited && val) {
+                    setProgramItems((prev) =>
+                      prev.length > 0 ? [{ ...prev[0], time: val }, ...prev.slice(1)] : defaultProgramForCategory(selectedCategory, val),
+                    );
+                  }
                   setFormDetails((prev) => {
                     const updated = { ...prev, [field.key]: val };
                     const pk = getPrimaryNameKey(selectedCategory);
@@ -730,6 +765,71 @@ export function SmartWizard({ initialTemplateId, onCreated, onCancel }: SmartWiz
                   </div>
                 );
               })}
+            </div>
+
+            {/* Editable Schedule (Programa do Horário) */}
+            <div className="p-5 rounded-2xl border border-neutral-200 bg-[#FAF7F2] space-y-3">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <h4 className="text-sm font-semibold text-[#111111] flex items-center gap-2">
+                    <Clock className="w-4 h-4 text-[#C6A769]" />
+                    <span>Programa do Horário</span>
+                  </h4>
+                  <p className="text-xs text-neutral-600 mt-0.5">
+                    Edite os horários e momentos que serão apresentados no convite.
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setProgramManuallyEdited(true);
+                    setProgramItems((prev) => [...prev, { time: '21:00', title: 'Novo Momento' }]);
+                  }}
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#111111] text-white text-xs font-semibold hover:bg-[#222222]"
+                >
+                  <Plus className="w-3.5 h-3.5 text-[#C6A769]" />
+                  <span>Adicionar Horário</span>
+                </button>
+              </div>
+
+              <div className="space-y-2">
+                {programItems.map((item, idx) => (
+                  <div key={idx} className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 bg-white p-2.5 rounded-xl border border-neutral-200">
+                    <input
+                      type="time"
+                      value={item.time}
+                      onChange={(e) => {
+                        setProgramManuallyEdited(true);
+                        const val = e.target.value;
+                        setProgramItems((prev) => prev.map((row, rIdx) => (rIdx === idx ? { ...row, time: val } : row)));
+                      }}
+                      className="sm:w-32 px-3 py-2 text-xs rounded-lg border border-neutral-300 font-mono-tabular"
+                    />
+                    <input
+                      type="text"
+                      value={item.title}
+                      onChange={(e) => {
+                        setProgramManuallyEdited(true);
+                        const val = e.target.value;
+                        setProgramItems((prev) => prev.map((row, rIdx) => (rIdx === idx ? { ...row, title: val } : row)));
+                      }}
+                      placeholder="Ex.: Recepção de Boas-Vindas"
+                      className="flex-1 px-3 py-2 text-xs rounded-lg border border-neutral-300"
+                    />
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setProgramManuallyEdited(true);
+                        setProgramItems((prev) => prev.filter((_, rIdx) => rIdx !== idx));
+                      }}
+                      title="Remover horário"
+                      className="p-2 rounded-lg text-neutral-400 hover:text-red-600 hover:bg-neutral-50 self-end sm:self-center"
+                    >
+                      <Trash2 className="w-4 h-4" />
+                    </button>
+                  </div>
+                ))}
+              </div>
             </div>
           </div>
         )}
@@ -794,7 +894,7 @@ export function SmartWizard({ initialTemplateId, onCreated, onCancel }: SmartWiz
                 >
                   {SCROLL_ANIMATIONS.map((a) => (
                     <option key={a} value={a}>
-                      {a}
+                      {SCROLL_ANIMATION_LABELS[a]}
                     </option>
                   ))}
                 </select>
@@ -806,10 +906,10 @@ export function SmartWizard({ initialTemplateId, onCreated, onCancel }: SmartWiz
                   onChange={(e) => setAmbientEffect(e.target.value as AmbientEffectType)}
                   className="w-full px-3.5 py-2.5 text-sm rounded-lg border border-neutral-300 bg-white"
                 >
-                  <option value="gold-particles">Partículas Douradas</option>
-                  <option value="rose-petals">Pétalas de Rosa</option>
-                  <option value="light-shimmer">Iluminação Suave</option>
-                  <option value="none">Sem partículas</option>
+                  <option value="gold-particles">{AMBIENT_EFFECT_LABELS['gold-particles']}</option>
+                  <option value="rose-petals">{AMBIENT_EFFECT_LABELS['rose-petals']}</option>
+                  <option value="light-shimmer">{AMBIENT_EFFECT_LABELS['light-shimmer']}</option>
+                  <option value="none">{AMBIENT_EFFECT_LABELS.none}</option>
                 </select>
               </div>
             </div>
